@@ -150,7 +150,7 @@
 >
   <LeftToolbar />
   
-  <div style="flex: {middleFlex}" id="middle_panel" class="relative overflow-hidden border-r border-border studio-canvas">
+  <div style="flex: {middleFlex}" id="middle_panel" class="relative overflow-hidden studio-canvas">
     <!-- ponytail: studio layout only renders under /studio, where the old
          isPathOnHomePage distinction is always false → loop block shows the
          "loop forever" mode (the (studio) group-layout design intent). -->
@@ -208,17 +208,31 @@
   }
 
   .studio-separator {
-    background-color: hsl(var(--border));
+    background-color: transparent;
     padding: 0;
     border: 0;
     touch-action: none;
-    transition: background-color var(--ds-duration-fast) ease;
   }
-  .studio-separator:hover,
-  .studio-separator:focus-visible,
-  .studio-separator:active,
-  .studio-separator.resizing {
-    background-color: hsl(var(--accent) / 0.32);
+  .studio-separator::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background-color: hsl(var(--border));
+    transition:
+      background-color var(--ds-duration-fast) ease,
+      width var(--ds-duration-fast) var(--ds-ease-out);
+    pointer-events: none;
+  }
+  .studio-separator:hover::before,
+  .studio-separator:focus-visible::before,
+  .studio-separator:active::before,
+  .studio-separator.resizing::before {
+    width: 2px;
+    background-color: hsl(var(--accent));
   }
   .separator-grip {
     width: 2px;
@@ -226,7 +240,9 @@
     border-radius: var(--ds-radius-pill);
     background: hsl(var(--muted-foreground) / 0.45);
     pointer-events: none;
+    opacity: 0;
     transition:
+      opacity var(--ds-duration-fast) ease,
       background-color var(--ds-duration-fast) ease,
       transform var(--ds-duration-fast) var(--ds-ease-out);
   }
@@ -234,6 +250,7 @@
   .studio-separator:focus-visible .separator-grip,
   .studio-separator:active .separator-grip,
   .studio-separator.resizing .separator-grip {
+    opacity: 1;
     background: hsl(var(--accent));
     transform: scaleY(1.35);
   }
@@ -241,22 +258,7 @@
   #right_panel {
     background: hsl(var(--card));
     min-width: 0;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
     transition: opacity var(--ds-duration-fast) ease;
-  }
-  #right_panel::-webkit-scrollbar {
-    width: 6px;
-  }
-  #right_panel::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  #right_panel::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: var(--ds-radius-pill);
-  }
-  #right_panel::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--border-strong));
   }
 
   .studio-loading-overlay {

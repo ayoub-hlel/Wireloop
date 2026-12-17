@@ -474,20 +474,42 @@
     color: hsl(var(--foreground));
   }
 
-  /* Scrollbar — hairline, unobtrusive */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  /* Scrollbars — one native-feeling system for every scroller in the app.
+     Standard properties cover Chrome 121+, Firefox and Safari 18.2+; older
+     WebKit gets the matching thin fallback. Tracks stay transparent and bars
+     only appear when content overflows (no scrollbar-gutter reservation). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.24) transparent;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--foreground) / 0.18);
-    border-radius: var(--ds-radius-pill);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--foreground) / 0.32);
+  @supports not (scrollbar-width: thin) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: hsl(var(--foreground) / 0.24);
+      border: 2px solid transparent;
+      background-clip: content-box;
+      border-radius: var(--ds-radius-pill);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: hsl(var(--foreground) / 0.38);
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background: hsl(var(--foreground) / 0.5);
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
   }
 }
 
@@ -1334,10 +1356,11 @@
   }
 }
 
-/* Blockly on-canvas controls (zoom / trash) — keep muted until hover */
+/* Blockly on-canvas controls (zoom / trash) — readable at rest, crisp on hover */
 .blocklyZoom,
 .blocklyTrash {
-  opacity: 0.55;
+  opacity: 0.78;
+  filter: drop-shadow(0 1px 2px hsl(0 0% 0% / 0.14));
   transition: opacity var(--ds-duration-fast) ease;
 }
 .blocklyZoom:hover,
@@ -1345,7 +1368,7 @@
   opacity: 1;
 }
 .blocklyTrash[style*="opacity: 0.4"] {
-  opacity: 0.3;
+  opacity: 0.4 !important;
 }
 
 /* Project grid — shared by loaded cards and loading skeletons */

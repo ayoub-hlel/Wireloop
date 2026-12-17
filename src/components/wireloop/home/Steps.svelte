@@ -25,7 +25,7 @@
     if (!stepContainer) return;
     const activeStep = stepContainer.querySelector(".current");
     if (activeStep) {
-      activeStep.scrollIntoView({ block: "center", behavior: 'smooth' });
+      activeStep.scrollIntoView({ block: "nearest" });
     }
   });
 
@@ -70,7 +70,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 0.8rem 1rem 0.8rem 1.125rem;
+    padding: 0.65rem 1rem 0.65rem 1.125rem;
     cursor: pointer;
     border-bottom: 1px solid hsl(var(--border));
     background: transparent;
@@ -101,7 +101,7 @@
     outline-offset: -2px;
   }
   .step-row.current {
-    background: hsl(var(--accent) / 0.06);
+    background: hsl(var(--accent) / 0.07);
   }
   .step-row.current::before {
     transform: scaleY(1);
@@ -148,7 +148,7 @@
   }
   .step-row.current .step-text {
     color: hsl(var(--foreground));
-    font-weight: 450;
+    font-weight: 500;
   }
   .step-active {
     display: flex;

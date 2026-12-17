@@ -169,7 +169,7 @@
   .panel-title {
     font-family: var(--font-heading);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.01em;
     color: hsl(var(--foreground));
     white-space: nowrap;

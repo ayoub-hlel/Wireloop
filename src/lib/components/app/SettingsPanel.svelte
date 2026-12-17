@@ -680,7 +680,6 @@
     min-height: 0;
     overflow-y: auto;
     padding: 20px 24px 24px;
-    scrollbar-width: thin;
   }
 
   .sp-panel {

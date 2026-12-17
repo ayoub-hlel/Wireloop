@@ -11,25 +11,12 @@ export function initializeBlocks() {
   
   blocksInitialized = true;
   
-  // Clear the block registry for fresh initialization
+  // Clear the block registry for fresh initialization.
+  // Block modules run before this function body (ES imports are hoisted) and
+  // already dedupe their own definitions, so deleting built-ins here would
+  // remove the freshly-registered controls_ifelse / controls_for blocks.
   blockRegistry.clear();
-  
-  // Clear any existing duplicate definitions
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (typeof window !== 'undefined' && (window as any).Blockly) {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const Blockly = (window as any).Blockly;
-    
-    // Clear known duplicate definitions
-    const duplicateBlocks = ['controls_ifelse', 'controls_for', 'math_number_property'];
-    duplicateBlocks.forEach(blockId => {
-      if (Blockly.Blocks && Blockly.Blocks[blockId]) {
-        delete Blockly.Blocks[blockId];
-        console.warn(`Cleared duplicate block definition: ${blockId}`);
-      }
-    });
-  }
-  
+
   console.log('Block initialization complete. Registry cleared and ready for block imports.');
 }
 

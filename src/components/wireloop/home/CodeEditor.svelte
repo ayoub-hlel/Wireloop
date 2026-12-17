@@ -347,6 +347,18 @@
   .editor-surface {
     background: hsl(var(--background));
   }
+  /* Quiet edge fade hints when generated lines extend past the viewport. */
+  .editor-surface::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to left, hsl(var(--background)), transparent);
+  }
   .editor-status {
     min-height: 1.9rem;
     padding-block: 0.25rem;

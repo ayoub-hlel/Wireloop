@@ -130,9 +130,9 @@ const createBlockConfig = (): Blockly.BlocklyOptions => {
     theme: theme as any,
     oneBasedIndex: true,
     grid: {
-      spacing: 20,
-      length: 1,
-      colour: "#888",
+      spacing: 24,
+      length: 1.5,
+      colour: "rgba(128, 128, 128, 0.24)",
       snap: false,
     },
     zoom: {

@@ -25,14 +25,5 @@
   }
   #bottom {
     background: hsl(var(--bg-surface));
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
   }
-  #bottom::-webkit-scrollbar { width: 6px; }
-  #bottom::-webkit-scrollbar-track { background: transparent; }
-  #bottom::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: var(--ds-radius-pill);
-  }
-  #bottom::-webkit-scrollbar-thumb:hover { background: hsl(var(--border-strong)); }
 </style>

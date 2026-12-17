@@ -182,6 +182,7 @@
 
     <div class="project-meta" aria-live="polite">
       <span class="project-scope" title={projectScope}>{projectScope}</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
       <span class="status-line status-{saveStatus}">
         <span class="status-dot" aria-hidden="true"></span>
         {saveStatus === 'saving'
@@ -190,7 +191,7 @@
             ? 'Save failed'
             : $projectStore.projectId
               ? 'Saved'
-              : 'Not saved'}
+              : 'Unsaved'}
       </span>
     </div>
 
@@ -313,11 +314,11 @@
   }
   .toolbar-header {
     position: relative;
-    padding: 12px 10px 10px;
+    padding: 12px 10px 9px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
     box-sizing: border-box;
     background: hsl(var(--bg-surface));
@@ -414,55 +415,58 @@
     white-space: nowrap;
     font-family: var(--font-heading);
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.35;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     color: hsl(var(--foreground));
     text-align: left;
   }
   .project-meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     justify-content: flex-start;
-    gap: 6px;
+    gap: 4px;
     width: 100%;
     min-width: 0;
     padding: 0 2px;
   }
   .project-scope {
-    max-width: 100%;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: hsl(var(--muted-foreground));
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.35;
     text-align: left;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
+  }
+  .meta-sep {
+    flex: 0 0 auto;
+    color: hsl(var(--muted-foreground) / 0.55);
+    font-size: 10.5px;
+    line-height: 1;
   }
   .status-line {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 3.5px;
     flex: 0 0 auto;
-    padding: 4px 7px 3px;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--ds-radius-pill);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
     color: hsl(var(--muted-foreground));
-    background: hsl(var(--card) / 0.55);
-    font-family: var(--font-mono);
-    font-size: 9.5px;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
     font-weight: 500;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    transition:
-      color var(--ds-duration-fast) ease,
-      border-color var(--ds-duration-fast) ease,
-      background-color var(--ds-duration-fast) ease;
+    line-height: 1.35;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transition: color var(--ds-duration-fast) ease;
   }
   .status-dot {
     width: 5px;
@@ -473,14 +477,10 @@
   }
   .status-saved {
     color: hsl(var(--success));
-    border-color: hsl(var(--success) / 0.3);
-    background: hsl(var(--success) / 0.07);
   }
   .status-saved .status-dot { background: hsl(var(--success)); }
   .status-saving {
     color: hsl(var(--accent));
-    border-color: hsl(var(--accent) / 0.3);
-    background: hsl(var(--accent) / 0.07);
   }
   .status-saving .status-dot {
     background: hsl(var(--accent));
@@ -488,8 +488,6 @@
   }
   .status-error {
     color: hsl(var(--destructive));
-    border-color: hsl(var(--destructive) / 0.35);
-    background: hsl(var(--destructive) / 0.08);
   }
   .status-error .status-dot { background: hsl(var(--destructive)); }
   .dropdown-menu {
@@ -599,20 +597,10 @@
   .toolbox-host {
     flex: 1;
     width: 100%;
-    padding: 4px 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
-  }
-  .toolbox-host::-webkit-scrollbar { width: 4px; }
-  .toolbox-host::-webkit-scrollbar-track { background: transparent; }
-  .toolbox-host::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: var(--ds-radius-pill);
-  }
-  .toolbox-host::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--border-strong));
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
   }
   @keyframes status-pulse { 50% { opacity: 0.35; } }
 
@@ -630,6 +618,6 @@
     .project-meta { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0; }
     .logo-label { max-width: min(48vw, 220px); }
     .toolbar-divider { display: none; }
-    .toolbox-host { height: 64px; flex: none; padding: 4px 12px; }
+    .toolbox-host { height: 58px; flex: none; padding: 0; }
   }
 </style>
