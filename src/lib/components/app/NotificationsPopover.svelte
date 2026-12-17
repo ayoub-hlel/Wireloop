@@ -2,6 +2,10 @@
   import { onMount, onDestroy } from 'svelte';
   import { browser } from '$app/environment';
   import { getApiClient } from '../../../stores/api.client';
+  import Bell from '@lucide/svelte/icons/bell';
+  import BellOff from '@lucide/svelte/icons/bell-off';
+  import Check from '@lucide/svelte/icons/check';
+  import X from '@lucide/svelte/icons/x';
 
   interface Notification {
     id: string;
@@ -77,31 +81,56 @@
 </script>
 
 <div class="notif-wrap">
-  <button class="sidebar-icon-btn" aria-label="Notifications" onclick={() => { open = !open; if (open) { load(); markRead(); } }}>
-    <svg width="24" height="24" fill="none" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.992 6.124Q13 6.064 13 6a1 1 0 1 0-1.992.124A4 4 0 0 0 8 10v1.172a5.83 5.83 0 0 1-1.707 4.12A1 1 0 0 0 7 17h3a2 2 0 0 0 4 0h3a1 1 0 0 0 .707-1.707A5.83 5.83 0 0 1 16 11.172V10a4 4 0 0 0-3.008-3.876M12 18a1 1 0 0 1-1-1h2a1 1 0 0 1-1 1m5-2a6.82 6.82 0 0 1-2-4.828V10a3 3 0 1 0-6 0v1.172A6.83 6.83 0 0 1 7 16z" clip-rule="evenodd"/></svg>
+  <button
+    type="button"
+    class="notif-trigger"
+    aria-label="Notifications"
+    aria-expanded={open}
+    onclick={() => { open = !open; if (open) { load(); markRead(); } }}
+  >
+    <Bell size={18} strokeWidth={1.8} />
     {#if unread > 0}<span class="notif-badge">{unread}</span>{/if}
   </button>
 
   {#if open}
-    <div class="notif-popover" role="menu">
+    <div class="notif-popover wl-animate-pop" role="menu">
       <div class="notif-header">
         <span class="notif-title">Notifications</span>
+        {#if unread > 0}
+          <span class="wl-chip notif-count">{unread} new</span>
+        {/if}
       </div>
       <div class="notif-list">
         {#if loading && items.length === 0}
-          <div class="notif-empty">Loading…</div>
+          <div class="notif-empty">
+            <span class="notif-empty-icon" aria-hidden="true"><Bell size={18} strokeWidth={1.7} /></span>
+            <span>Loading…</span>
+          </div>
         {:else if items.length === 0}
-          <div class="notif-empty">No notifications</div>
+          <div class="notif-empty">
+            <span class="notif-empty-icon" aria-hidden="true"><BellOff size={18} strokeWidth={1.7} /></span>
+            <span>No notifications</span>
+            <p class="wl-caption">You're all caught up.</p>
+          </div>
         {:else}
           {#each items as n (n.id)}
             <div class="notif-item" class:unread={!n.readAt}>
-              <div class="notif-text">{label(n)}</div>
-              {#if n.type === 'invite_received' && !n.readAt}
-                <div class="notif-actions">
-                  <button class="notif-btn notif-btn-accept" onclick={() => accept(n)}>Accept</button>
-                  <button class="notif-btn notif-btn-decline" onclick={() => decline(n)}>Decline</button>
-                </div>
-              {/if}
+              <span class="notif-dot" aria-hidden="true"></span>
+              <div class="notif-content">
+                <div class="notif-text">{label(n)}</div>
+                {#if n.type === 'invite_received' && !n.readAt}
+                  <div class="notif-actions">
+                    <button type="button" class="wl-btn wl-btn-primary wl-btn-sm notif-btn notif-btn-accept" onclick={() => accept(n)}>
+                      <Check size={13} />
+                      <span>Accept</span>
+                    </button>
+                    <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm notif-btn notif-btn-decline" onclick={() => decline(n)}>
+                      <X size={13} />
+                      <span>Decline</span>
+                    </button>
+                  </div>
+                {/if}
+              </div>
             </div>
           {/each}
         {/if}
@@ -111,42 +140,190 @@
 </div>
 
 <style>
-  .notif-wrap { position: relative; display: flex; }
+  .notif-wrap {
+    position: relative;
+    display: flex;
+  }
+
+  .notif-trigger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease,
+      transform var(--ds-duration-fast) var(--ds-ease-out);
+  }
+
+  .notif-trigger:hover {
+    background: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
+  }
+
+  .notif-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .notif-trigger:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .notif-trigger[aria-expanded="true"] {
+    background: hsl(var(--foreground) / 0.07);
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground));
+  }
+
   .notif-badge {
     position: absolute;
-    top: 2px; right: 2px;
-    min-width: 16px; height: 16px;
-    border-radius: 8px;
+    top: 1px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
     background: hsl(var(--destructive));
-    color: #fff;
+    color: hsl(var(--destructive-foreground));
     font-size: 10px;
+    font-weight: 600;
     line-height: 16px;
     text-align: center;
-    padding: 0 4px;
+    box-shadow: 0 0 0 2px hsl(var(--background));
   }
+
   .notif-popover {
     position: absolute;
-    top: 36px; right: 0;
-    width: 280px;
-    background: hsl(var(--popover));
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-elevated);
+    top: calc(100% + 8px);
+    right: 0;
     z-index: 50;
-  }
-  .notif-header { padding: 0.5rem 0.75rem; border-bottom: 1px solid hsl(var(--border)); }
-  .notif-title { font-size: 0.8125rem; font-weight: 600; }
-  .notif-list { max-height: 320px; overflow-y: auto; }
-  .notif-empty { padding: 1rem; text-align: center; color: hsl(var(--muted-foreground)); font-size: 0.75rem; }
-  .notif-item { padding: 0.625rem 0.75rem; border-bottom: 1px solid hsl(var(--border)); }
-  .notif-item.unread { background: hsla(var(--accent) / 0.06); }
-  .notif-text { font-size: 0.75rem; color: hsl(var(--foreground)); }
-  .notif-actions { display: flex; gap: 0.375rem; margin-top: 0.375rem; }
-  .notif-btn {
-    font-size: 0.6875rem; padding: 0.25rem 0.5rem;
-    border-radius: calc(var(--radius) / 2);
+    width: min(320px, calc(100vw - 2rem));
+    overflow: hidden;
     border: 1px solid hsl(var(--border));
-    background: transparent; cursor: pointer;
+    border-radius: var(--ds-radius-xl);
+    background: hsl(var(--popover) / 0.96);
+    color: hsl(var(--popover-foreground));
+    box-shadow: var(--shadow-elevated);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
-  .notif-btn-accept { background: hsl(var(--accent)); color: #fff; border-color: hsl(var(--accent)); }
+
+  .notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .notif-title {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+  }
+
+  .notif-count {
+    height: 1.375rem;
+    font-size: 11px;
+  }
+
+  .notif-list {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .notif-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+  }
+
+  .notif-empty .wl-caption {
+    font-size: 12px;
+  }
+
+  .notif-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.15rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: hsl(var(--foreground) / 0.04);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid hsl(var(--border));
+    transition: background var(--ds-duration-fast) ease;
+  }
+
+  .notif-item:last-child {
+    border-bottom: 0;
+  }
+
+  .notif-item:hover {
+    background: hsl(var(--foreground) / 0.03);
+  }
+
+  .notif-item.unread {
+    background: hsl(var(--accent) / 0.05);
+  }
+
+  .notif-dot {
+    width: 6px;
+    height: 6px;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .notif-item.unread .notif-dot {
+    background: hsl(var(--accent));
+  }
+
+  .notif-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notif-text {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: hsl(var(--foreground));
+  }
+
+  .notif-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+  }
+
+  .notif-btn {
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: 12.5px;
+  }
 </style>

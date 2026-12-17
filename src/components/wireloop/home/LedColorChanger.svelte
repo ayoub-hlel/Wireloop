@@ -47,61 +47,123 @@
 </script>
 
 {#if showLedChanger}
-  <section class="container" id="led-color-changer">
-    <div class="row">
-      <div class="col color-container">
-        {#each ledColors as color (color)}
-          <button
-            type="button"
-            class="color {color}"
-            onclick={changeColor}
-            style="background-color: {color};"
-            data-color={color}
-            class:selected={ledColor == color}
-            id={color}
-            aria-label="Select {color} LED color"
-            aria-pressed={ledColor == color}
-          ></button>
-        {/each}
+  <section class="led-popover" id="led-color-changer" aria-label="Choose LED color">
+    <div class="led-popover-head">
+      <div class="led-popover-title">
+        <span class="led-dot" aria-hidden="true"></span>
+        <span class="wl-eyebrow">LED color</span>
       </div>
+      <button
+        id="close-btn-led"
+        type="button"
+        class="wl-btn wl-btn-subtle wl-btn-sm led-close-btn"
+        onclick={close}
+      >
+        Close
+      </button>
     </div>
-    <div class="row">
-      <div class="col">
+    <div class="color-container">
+      {#each ledColors as color (color)}
         <button
-          id="close-btn-led"
-          class="w-full px-4 py-2 text-white bg-red-600 rounded hover:bg-red-700"
-          onclick={close}
+          type="button"
+          class="color"
+          onclick={changeColor}
+          style="background-color: {color};"
+          data-color={color}
+          class:selected={ledColor == color}
+          id={color}
+          aria-label="Select {color} LED color"
+          aria-pressed={ledColor == color}
         >
-          Close
+          {#if ledColor == color}
+            <i class="fa fa-check swatch-check" aria-hidden="true"></i>
+          {/if}
         </button>
-      </div>
+      {/each}
     </div>
   </section>
 {/if}
 
 <style>
-  #led-color-changer {
+  .led-popover {
     position: absolute;
-    top: 0;
+    top: 12px;
     left: 0;
-    width: 100%;
-    height: 100px;
-    background-color: #fff;
+    right: 0;
+    margin-inline: auto;
     z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(21rem, calc(100% - 24px));
+    padding: 0.65rem 0.75rem 0.8rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-xl);
+    background: hsl(var(--card) / 0.86);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
+    box-shadow: var(--shadow-elevated);
+    animation: wl-pop 220ms var(--ds-ease-out) both;
   }
-  :global(#close-btn-led) {
-    width: 100%;
+  .led-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
-  .color {
-    flex: 1;
-    margin: 2px;
-    height: 30px;
-    cursor: pointer;
+  .led-popover-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-left: 0.15rem;
+  }
+  .led-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: hsl(var(--accent));
+  }
+  .led-close-btn {
+    height: 1.75rem;
+    padding: 0 0.65rem;
+    font-size: 12px;
+    color: hsl(var(--muted-foreground));
   }
   .color-container {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
   }
-  .selected {
-    border: black 10px dashed;
+  .color {
+    display: grid;
+    place-items: center;
+    flex: 1 1 1.75rem;
+    min-width: 1.75rem;
+    height: 1.875rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.14);
+    transition:
+      transform var(--ds-duration-fast) var(--ds-ease-out),
+      box-shadow var(--ds-duration-fast) ease;
+  }
+  .color:hover {
+    transform: translateY(-1px) scale(1.05);
+  }
+  .color:active {
+    scale: 0.96;
+  }
+  .color.selected {
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--foreground) / 0.14),
+      0 0 0 2px hsl(var(--background)),
+      0 0 0 4px hsl(var(--foreground));
+  }
+  .swatch-check {
+    font-size: 0.625rem;
+    color: hsl(var(--foreground));
+    text-shadow: 0 0 3px hsl(var(--background));
   }
 </style>

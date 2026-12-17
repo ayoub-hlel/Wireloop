@@ -166,40 +166,84 @@
 
 <div class="relative w-full h-full flex flex-col bg-bg overflow-hidden" id="container">
   <LedColorChanger />
-  
-  <div 
-    bind:this={container} 
-    id="simulator" 
+
+  <div
+    bind:this={container}
+    id="simulator"
     class="flex-grow w-full min-h-0 bg-grid-schematic"
     style="background-size: 24px 24px;"
   ></div>
-  
-  <div id="simulator-controls" class="absolute" style="right: 16px; bottom: 91px; display: flex; align-items: center; gap: 8px; z-index: 20;">
-    <button onclick={reCenter} class="btn-schematic p-2 w-10 h-10 flex items-center justify-center group" title="Recenter">
-      <i class="fa fa-crosshairs text-lg group-hover:scale-110 transition-transform"></i>
+
+  <div id="simulator-controls" class="sim-controls" aria-label="Simulator view controls">
+    <button onclick={reCenter} class="sim-ctrl-btn" title="Recenter" aria-label="Recenter circuit">
+      <i class="fa fa-crosshairs" aria-hidden="true"></i>
     </button>
-    <button onclick={zoomIn} class="btn-schematic p-2 w-10 h-10 flex items-center justify-center group" title="Zoom In">
-      <i class="fa fa-plus text-lg group-hover:scale-110 transition-transform"></i>
+    <button onclick={zoomIn} class="sim-ctrl-btn" title="Zoom In" aria-label="Zoom in">
+      <i class="fa fa-plus" aria-hidden="true"></i>
     </button>
-    <button onclick={zoomOut} class="btn-schematic p-2 w-10 h-10 flex items-center justify-center group" title="Zoom Out">
-      <i class="fa fa-minus text-lg group-hover:scale-110 transition-transform"></i>
+    <button onclick={zoomOut} class="sim-ctrl-btn" title="Zoom Out" aria-label="Zoom out">
+      <i class="fa fa-minus" aria-hidden="true"></i>
     </button>
   </div>
 
-  <div class="absolute" style="left: 16px; bottom: 91px; z-index: 20;">
+  <div class="sim-debugger-anchor">
     <SimDebugger />
   </div>
 
-  <div class="h-[75px] shrink-0 border-t border-border bg-bg-surface">
+  <div class="sim-player-dock h-[75px] shrink-0 border-t border-border bg-bg-surface">
     <Player />
   </div>
 </div>
-
 <style>
   #simulator {
     cursor: grab;
+    background-color: hsl(var(--background));
   }
   #simulator:active {
     cursor: grabbing;
+  }
+  .sim-controls {
+    position: absolute;
+    right: 16px;
+    bottom: 91px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--card) / 0.72);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
+    box-shadow: var(--shadow-elevated);
+  }
+  .sim-ctrl-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
+    color: hsl(var(--foreground));
+    font-size: 0.8125rem;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
+  }
+  .sim-ctrl-btn:hover {
+    background: hsl(var(--foreground) / 0.08);
+    color: hsl(var(--accent));
+  }
+  .sim-ctrl-btn:active {
+    scale: 0.94;
+  }
+  .sim-debugger-anchor {
+    position: absolute;
+    left: 16px;
+    bottom: 91px;
+    z-index: 20;
   }
 </style>

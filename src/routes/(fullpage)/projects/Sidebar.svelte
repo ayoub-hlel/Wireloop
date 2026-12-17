@@ -71,11 +71,13 @@
     class="sidebar-user-trigger"
     aria-label="Account menu"
   >
-    <Avatar.Root class="sidebar-avatar">
+    <Avatar.Root class="sidebar-avatar wl-avatar">
       {#if userImage}<Avatar.Image src={userImage} alt={userName} />{/if}
       <Avatar.Fallback class="sidebar-avatar-fallback">{getInitials(userName || '?')}</Avatar.Fallback>
     </Avatar.Root>
-    <span class="sidebar-user-name">{userName || 'User'}</span>
+    <span class="sidebar-user-meta">
+      <span class="sidebar-user-name">{userName || 'User'}</span>
+    </span>
   </DropdownMenu.DropdownMenuTrigger>
 {/snippet}
 
@@ -84,8 +86,16 @@
      ═══════════════════════════════════════════════════════════════ -->
 <aside class="sidebar" class:collapsed>
   <div class="sidebar-inner">
-    <!-- User (top) -->
+    <!-- Brand band -->
     <div class="sidebar-top">
+      <a href="/" class="wl-brand sidebar-brand" aria-label="Wireloop home">
+        <img src="/LOGO.svg" alt="" class="wl-brand-img" />
+        <span class="wl-wordmark sidebar-wordmark">Wireloop</span>
+      </a>
+    </div>
+
+    <!-- User (top) -->
+    <div class="sidebar-user">
       <DropdownMenu.DropdownMenu>
         <Tooltip.Root>
           <Tooltip.Trigger child={userTrigger} />
@@ -124,7 +134,7 @@
 
     <!-- General: global filters -->
     <div class="sidebar-section">
-      <span class="sidebar-section-label">General</span>
+      <span class="sidebar-section-label wl-eyebrow">General</span>
       <nav class="sidebar-nav">
         {#each filterItems.filter(i => i.id === 'starred' || i.id === 'community') as item (item.id)}
           <Tooltip.Root>
@@ -146,11 +156,12 @@
 
     <!-- Org switcher -->
     <div class="sidebar-section sidebar-org-section">
+      <span class="sidebar-section-label wl-eyebrow">Workspace</span>
       <OrgSwitcher {orgs} bind:selectedOrgId {onSelectOrg} onCreateOrg={onCreateOrg} {collapsed} />
     </div>
 
     <!-- Org-scoped filters -->
-    <div class="sidebar-section">
+    <div class="sidebar-section sidebar-section-main">
       <nav class="sidebar-nav">
         {#each filterItems.filter(i => i.id === 'projects' || i.id === 'trash') as item (item.id)}
           <Tooltip.Root>
@@ -174,11 +185,11 @@
     {#if canCreate}
       <Tooltip.Root>
         <Tooltip.Trigger
-          class="sidebar-new-btn"
+          class="sidebar-new-btn wl-btn wl-btn-ghost wl-btn-sm"
           onclick={onNewProject}
           aria-label="New project"
         >
-          <Plus size={20} />
+          <Plus size={16} />
           <span class="sidebar-nav-label">New project</span>
         </Tooltip.Trigger>
         {#if collapsed}
@@ -190,50 +201,47 @@
     <!-- Spacer -->
     <div class="sidebar-spacer"></div>
 
-    <!-- Bottom section: theme above collapse, separated -->
+    <!-- Bottom section -->
     <div class="sidebar-bottom">
-      <Tooltip.Root>
-        <Tooltip.Trigger
-          class="sidebar-nav-item"
-          onclick={toggleTheme}
-          aria-label="Toggle theme"
-        >
-          <Sun size={20} class="theme-icon-sun" />
-          <Moon size={20} class="theme-icon-moon" />
-          <span class="sidebar-nav-label">Toggle theme</span>
-        </Tooltip.Trigger>
-        {#if collapsed}
-          <Tooltip.Content side="right">Toggle theme</Tooltip.Content>
-        {/if}
-      </Tooltip.Root>
+      <div class="wl-divider sidebar-divider"></div>
+      <div class="sidebar-foot-row">
+        <Tooltip.Root>
+          <Tooltip.Trigger
+            class="sidebar-foot-btn wl-icon-link"
+            onclick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            <Sun size={18} class="theme-icon-sun" />
+            <Moon size={18} class="theme-icon-moon" />
+          </Tooltip.Trigger>
+          <Tooltip.Content side={collapsed ? 'right' : 'top'}>Toggle theme</Tooltip.Content>
+        </Tooltip.Root>
 
-      <div class="sidebar-bottom-sep"></div>
-
-      <Tooltip.Root>
-        <Tooltip.Trigger
-          class="sidebar-nav-item"
-          onclick={() => collapsed = !collapsed}
-          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
-        >
-          {#if collapsed}
-            <PanelLeftOpen size={20} />
-          {:else}
-            <PanelLeftClose size={20} />
-          {/if}
-          <span class="sidebar-nav-label">Collapse menu</span>
-        </Tooltip.Trigger>
-        {#if collapsed}
-          <Tooltip.Content side="right">Expand menu</Tooltip.Content>
-        {/if}
-      </Tooltip.Root>
+        <Tooltip.Root>
+          <Tooltip.Trigger
+            class="sidebar-foot-btn wl-icon-link"
+            onclick={() => collapsed = !collapsed}
+            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
+          >
+            {#if collapsed}
+              <PanelLeftOpen size={18} />
+            {:else}
+              <PanelLeftClose size={18} />
+            {/if}
+          </Tooltip.Trigger>
+          <Tooltip.Content side={collapsed ? 'right' : 'top'}>
+            {collapsed ? 'Expand menu' : 'Collapse menu'}
+          </Tooltip.Content>
+        </Tooltip.Root>
+      </div>
     </div>
   </div>
 </aside>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     MOBILE BOTTOM NAV — icon-only, like Instagram/Facebook
+     MOBILE BOTTOM NAV — icon-only
      ═══════════════════════════════════════════════════════════════ -->
-<nav class="mobile-nav">
+<nav class="mobile-nav" aria-label="Dashboard">
   {#each filterItems as item (item.id)}
     <button
       class="mobile-nav-item"
@@ -241,7 +249,7 @@
       onclick={() => onFilterChange(item.id)}
       aria-label={item.label}
     >
-      <item.icon size={22} />
+      <item.icon size={21} />
     </button>
   {/each}
   <button class="mobile-nav-item" onclick={() => goto('/settings')} aria-label="Settings">
@@ -262,15 +270,12 @@
     width: var(--sb-width);
     height: 100dvh;
     border-right: 1px solid hsl(var(--border));
-    background-color: hsl(var(--background));
+    background-color: hsl(var(--sidebar-background));
     z-index: 40;
-    transition: width 200ms var(--ds-ease-out);
+    transition: width var(--ds-duration) var(--ds-ease-out);
   }
 
-  /* collapsed rail = hit-target + 2 gutters — icons center exactly.
-     rail(--sb-rail) = item(--sb-item) + 2 × pad(--sb-pad)
-     icon centers in item: (item - icon) / 2 = (44 - 20) / 2 = 12px breathing
-     item centers in rail: (rail - item) / 2 = (60 - 44) / 2 = 8px = --sb-pad ✓ */
+  /* collapsed rail = hit-target + 2 gutters — icons center exactly. */
   .sidebar.collapsed {
     width: var(--sb-rail);
   }
@@ -280,136 +285,51 @@
     flex-direction: column;
     height: 100%;
     padding: 0 var(--sb-pad) 0.75rem;
-    gap: 0.25rem;
     overflow: hidden;
   }
 
-  /* Section grouping */
-  .sidebar-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  .sidebar-section-label {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: hsl(var(--muted-foreground) / 0.7);
-    padding: 0.375rem 0.5rem 0.25rem;
-    white-space: nowrap;
-    overflow: hidden;
-    transition: opacity 150ms;
-  }
-
-  .collapsed .sidebar-section-label {
-    display: none;
-  }
-
-  /* Nav items */
-  .sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  :global(.sidebar-nav-item) {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    width: 100%;
-    height: var(--sb-item);
-    padding: 0 var(--sb-pad);
-    border: none;
-    border-radius: 0.375rem;
-    background: transparent;
-    color: hsl(var(--muted-foreground));
-    cursor: pointer;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: background 150ms, color 150ms;
-  }
-
-  :global(.sidebar-nav-item:hover) {
-    background-color: hsl(var(--sidebar-accent));
-    color: hsl(var(--sidebar-accent-foreground));
-  }
-
-  :global(.sidebar-nav-item.active) {
-    background-color: hsl(var(--sidebar-accent));
-    color: hsl(var(--sidebar-accent-foreground));
-  }
-
-  :global(.sidebar-nav-item:focus-visible),
-  :global(.sidebar-new-btn:focus-visible) {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: -2px;
-  }
-
-  :global(.sidebar-nav-item svg),
-  :global(.sidebar-new-btn svg) {
-    width: var(--sb-icon);
-    height: var(--sb-icon);
-    flex: 0 0 var(--sb-icon);
-  }
-
-  .sidebar-nav-label {
-    overflow: hidden;
-    white-space: nowrap;
-    transition: opacity 150ms;
-  }
-
-  /* collapsed: kill the label box entirely so the icon is the exact
-     center of the rail — item width = rail inner width = --sb-item */
-  .collapsed .sidebar-nav-label {
-    display: none;
-  }
-  .collapsed :global(.sidebar-nav-item),
-  .collapsed :global(.sidebar-new-btn),
-  .collapsed :global(.sidebar-user-trigger),
-  .collapsed :global(.org-trigger) {
-    justify-content: center;
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  /* New project button */
-  :global(.sidebar-new-btn) {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    width: 100%;
-    height: var(--sb-item);
-    padding: 0 var(--sb-pad);
-    margin-top: 0.25rem;
-    border: none;
-    border-radius: 0.375rem;
-    background: transparent;
-    color: hsl(var(--foreground));
-    cursor: pointer;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    transition: background 150ms;
-  }
-
-  :global(.sidebar-new-btn:hover) {
-    background-color: hsl(var(--sidebar-accent));
-    color: hsl(var(--sidebar-accent-foreground));
-  }
-
-  /* Spacer */
-  .sidebar-spacer {
-    flex: 1;
-  }
-
-  /* User trigger (top) — fixed band so its rule lines up with the main header's */
+  /* Brand band */
   .sidebar-top {
     display: flex;
     align-items: center;
-    height: var(--sb-header);
+    height: 92px;
     flex-shrink: 0;
+    margin-inline: calc(var(--sb-pad) * -1);
+    padding-inline: var(--sb-pad);
     border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .sidebar-brand {
+    height: var(--sb-item);
+    padding: 0 0.375rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+    min-width: 0;
+    transition: background var(--ds-duration-fast) ease;
+  }
+
+  .sidebar-brand:hover {
+    background-color: hsl(var(--foreground) / 0.05);
+  }
+
+  .sidebar-wordmark {
+    font-size: 15px;
+  }
+
+  .collapsed .sidebar-brand {
+    width: 100%;
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  .collapsed .sidebar-wordmark {
+    display: none;
+  }
+
+  /* User row */
+  .sidebar-user {
+    padding-top: 0.5rem;
   }
 
   :global(.sidebar-user-trigger) {
@@ -418,19 +338,22 @@
     gap: 0.5rem;
     width: 100%;
     height: var(--sb-item);
-    padding: 0 var(--sb-pad);
-    border-radius: 0.375rem;
-    border: none;
+    padding: 0 0.375rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
     background: transparent;
     color: hsl(var(--foreground));
     cursor: pointer;
     text-align: left;
     min-width: 0;
+    transition:
+      background var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease;
   }
 
   :global(.sidebar-user-trigger:hover) {
-    background-color: hsl(var(--sidebar-accent));
-    color: hsl(var(--sidebar-accent-foreground));
+    background-color: hsl(var(--foreground) / 0.05);
+    border-color: hsl(var(--border));
   }
 
   :global(.sidebar-user-trigger:focus-visible) {
@@ -438,25 +361,51 @@
     outline-offset: -2px;
   }
 
+  .sidebar-user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+    transition: opacity var(--ds-duration-fast) ease;
+  }
+
   .sidebar-user-name {
-    font-size: 0.8125rem;
+    font-size: 13px;
     font-weight: 500;
+    letter-spacing: -0.005em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: opacity 150ms;
+    color: hsl(var(--foreground));
   }
 
-  .collapsed .sidebar-user-name {
+  .sidebar-user-email {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .collapsed .sidebar-user-meta {
     display: none;
   }
 
-  /* avatar = glyph + 8px — stays proportional as icon token changes.
-     20 + 8 = 28px, same visual weight as before. */
+  .collapsed :global(.sidebar-user-trigger) {
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
+  }
+
   :global(.sidebar-avatar) {
-    width: calc(var(--sb-icon) + 8px) !important;
-    height: calc(var(--sb-icon) + 8px) !important;
+    width: 30px !important;
+    height: 30px !important;
     flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
   }
 
   /* User dropdown */
@@ -480,7 +429,7 @@
   }
 
   .menu-user-name {
-    font-size: 0.8125rem;
+    font-size: 13px;
     font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -488,43 +437,184 @@
   }
 
   .menu-user-email {
-    font-size: 0.6875rem;
+    font-size: 11.5px;
     color: hsl(var(--muted-foreground));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  :global(.theme-icon-sun) { display: none; }
-  :global([data-theme="dark"] .theme-icon-sun) { display: block; }
-  :global([data-theme="dark"] .theme-icon-moon) { display: none; }
-
-  /* Bottom section */
-  .sidebar-bottom {
+  /* Sections */
+  .sidebar-section {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid hsl(var(--border));
+    gap: 2px;
+    padding-top: 0.25rem;
   }
 
-  .sidebar-bottom-sep {
-    border-top: 1px solid hsl(var(--border));
-    margin: 0.25rem 0;
+  .sidebar-section-label {
+    padding: 0.5rem 0.625rem 0.25rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .collapsed .sidebar-section-label {
+    display: none;
   }
 
   .sidebar-org-section {
-    margin-top: 0.375rem;
-    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    margin-inline: calc(var(--sb-pad) * -1);
+    padding: 0.625rem var(--sb-pad) 0.5rem;
     border-top: 1px solid hsl(var(--border));
+    border-bottom: 1px solid hsl(var(--border));
   }
+
+  .sidebar-section-main {
+    padding-top: 0.5rem;
+  }
+
+  /* Nav items */
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  :global(.sidebar-nav-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    height: var(--sb-item);
+    padding: 0 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-align: left;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease;
+  }
+
+  :global(.sidebar-nav-item:hover) {
+    background-color: hsl(var(--foreground) / 0.05);
+    color: hsl(var(--foreground));
+  }
+
+  :global(.sidebar-nav-item.active) {
+    background-color: hsl(var(--foreground) / 0.07);
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+
+  :global(.sidebar-nav-item:focus-visible),
+  :global(.sidebar-new-btn:focus-visible) {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+
+  :global(.sidebar-nav-item svg),
+  :global(.sidebar-new-btn svg) {
+    width: var(--sb-icon);
+    height: var(--sb-icon);
+    flex: 0 0 var(--sb-icon);
+  }
+
+  .sidebar-nav-label {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .collapsed .sidebar-nav-label {
+    display: none;
+  }
+
+  .collapsed :global(.sidebar-nav-item) {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  /* New project */
+  :global(.sidebar-new-btn) {
+    margin-top: 0.5rem;
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    font-size: 13px;
+    box-shadow: none;
+  }
+
+  .collapsed :global(.sidebar-new-btn) {
+    width: var(--sb-item);
+    height: var(--sb-item);
+    padding: 0;
+    margin-inline: auto;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* Spacer */
+  .sidebar-spacer {
+    flex: 1;
+  }
+
+  /* Bottom section */
+  .sidebar-bottom {
+    flex-shrink: 0;
+    padding-top: 0.25rem;
+  }
+
+  .sidebar-divider {
+    margin-inline: calc(var(--sb-pad) * -1);
+    width: auto;
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-foot-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .collapsed .sidebar-foot-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  :global(.sidebar-foot-btn) {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    color: hsl(var(--muted-foreground));
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease;
+  }
+
+  :global(.sidebar-foot-btn:hover) {
+    background-color: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
+  }
+
+  :global(.theme-icon-sun) { display: none; }
+  :global([data-theme="dark"] .theme-icon-sun) { display: block; }
+  :global([data-theme="dark"] .theme-icon-moon) { display: none; }
 
   /* ── Mobile bottom nav ─────────────────────────────────────── */
   .mobile-nav {
     display: none;
   }
 
-  /* ── Responsive ────────────────────────────────────────────── */
   @media (max-width: 768px) {
     .sidebar {
       display: none;
@@ -536,35 +626,56 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 56px;
-      background-color: hsl(var(--background));
+      height: calc(56px + env(safe-area-inset-bottom, 0px));
+      padding: 0 0.5rem env(safe-area-inset-bottom, 0px);
+      background-color: hsl(var(--background) / 0.86);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       border-top: 1px solid hsl(var(--border));
       z-index: 50;
       align-items: center;
       justify-content: space-around;
-      padding: 0 0.5rem;
-      padding-bottom: env(safe-area-inset-bottom, 0);
     }
 
     .mobile-nav-item {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 44px;
       height: 44px;
       border: none;
-      border-radius: 0.5rem;
+      border-radius: 999px;
       background: transparent;
       color: hsl(var(--muted-foreground));
       cursor: pointer;
+      transition:
+        background var(--ds-duration-fast) ease,
+        color var(--ds-duration-fast) ease,
+        scale var(--ds-duration-fast) ease;
+    }
+
+    .mobile-nav-item:active {
+      scale: 0.94;
+    }
+
+    .mobile-nav-item:hover {
+      color: hsl(var(--foreground));
     }
 
     .mobile-nav-item.active {
       color: hsl(var(--foreground));
+      background-color: hsl(var(--foreground) / 0.07);
     }
 
-    .mobile-nav-item:active {
-      background-color: hsl(var(--secondary));
+    .mobile-nav-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: hsl(var(--accent));
     }
 
     .mobile-nav-avatar {
@@ -575,9 +686,9 @@
       height: 28px;
       border-radius: 50%;
       object-fit: cover;
-      background-color: hsl(var(--secondary));
+      background-color: hsl(var(--foreground) / 0.06);
       color: hsl(var(--foreground));
-      font-size: 0.6875rem;
+      font-size: 10.5px;
       font-weight: 600;
       border: 1px solid hsl(var(--border));
     }

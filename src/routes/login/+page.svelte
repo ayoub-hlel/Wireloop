@@ -1,10 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
-  import { Button } from "$lib/components/ui/button/index.js";
-  import * as Card from "$lib/components/ui/card/index.js";
-  import { Input } from "$lib/components/ui/input/index.js";
-  import { Label } from "$lib/components/ui/label/index.js";
+  import AuthShell from "$lib/components/auth/AuthShell.svelte";
   import AuthTabBar from "$lib/components/auth/AuthTabBar.svelte";
   import OAuthButtons from "$lib/components/auth/OAuthButtons.svelte";
   import authStore from "../../stores/auth.store";
@@ -75,126 +72,180 @@
   <title>Wireloop — Sign In</title>
 </svelte:head>
 
-<nav class="fixed top-0 left-0 right-0 z-50 h-14 bg-surface border-b border-border flex items-center px-6">
-  <a href="/" class="flex items-center gap-2 no-underline">
-    <img src="/LOGO%20-%20Inversed.svg" alt="Wireloop" class="h-8 w-auto brightness-110" />
-  </a>
-</nav>
+<AuthShell eyebrow="ACCOUNT" title="Welcome back" description="Sign in to your account">
+  <AuthTabBar active="signin" />
 
-<div class="min-h-screen flex items-center justify-center px-4 pt-14 bg-background">
-  <Card.Root class="w-full max-w-sm">
-    <Card.Header>
-      <Card.Title class="text-center">Welcome</Card.Title>
-      <Card.Description class="text-center">Sign in to your account</Card.Description>
-    </Card.Header>
-    <Card.Content>
-      <AuthTabBar active="signin" class="mb-4" />
+  {#if error}
+    <div class="wl-alert wl-alert-danger" role="alert">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="auth-alert-icon shrink-0">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{error}</span>
+    </div>
+  {/if}
 
-      {#if error}
-        <div class="mb-4 p-3 rounded-md text-sm bg-destructive/10 border border-destructive/30 text-destructive">
-          {error}
-        </div>
-      {/if}
+  {#if serverAuthIssue}
+    <div class="wl-alert wl-alert-danger" role="alert">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="auth-alert-icon shrink-0">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <div class="flex flex-col gap-1">
+        <span>Sign-in is temporarily unavailable. Please try again in a few minutes.</span>
+        <p class="wl-help">
+          The server's authentication service isn't configured (missing database or auth secret).
+        </p>
+      </div>
+    </div>
+  {/if}
 
-      {#if serverAuthIssue}
-        <div class="mb-4 p-3 rounded-md text-sm bg-destructive/10 border border-destructive/30 text-destructive">
-          Sign-in is temporarily unavailable: the server's authentication service isn't configured
-          (missing database or auth secret). Please try again later.
-        </div>
-      {/if}
-
-      {#if unverified}
-        <div class="mb-4 p-3 rounded-md text-sm bg-primary/10 border border-primary/30 text-primary">
-          <p class="font-medium mb-1">Please verify your email address</p>
-          <p class="text-xs text-muted-foreground mb-2">
-            We sent a verification link to <strong>{email}</strong>.
+  {#if unverified}
+    <div class="wl-alert wl-alert-info flex-col items-stretch" role="status">
+      <div class="flex items-start gap-2.5">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="auth-alert-icon shrink-0 text-accent">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+          <polyline points="22,6 12,13 2,6" />
+        </svg>
+        <div>
+          <p class="text-[13.5px] font-medium text-foreground">Please verify your email address</p>
+          <p class="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
+            We sent a verification link to <strong class="font-medium text-foreground">{email}</strong>.
             {#if resendSent}
               A new verification email has been sent.
             {/if}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            class="w-full"
-            onclick={handleResend}
-            disabled={resendCooldown > 0 || resendLoading}
-          >
-            {resendLoading ? "Sending..." : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification email"}
-          </Button>
-        </div>
-      {/if}
-
-      <OAuthButtons />
-
-      <div class="relative my-4">
-        <div class="absolute inset-0 flex items-center">
-          <span class="w-full border-t border-border"></span>
-        </div>
-        <div class="relative flex justify-center text-xs uppercase">
-          <span class="bg-card px-2 text-muted-foreground">or</span>
         </div>
       </div>
+      <button
+        type="button"
+        class="wl-btn wl-btn-ghost wl-btn-sm wl-btn-block mt-2.5"
+        onclick={handleResend}
+        disabled={resendCooldown > 0 || resendLoading}
+      >
+        {resendLoading ? "Sending..." : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification email"}
+      </button>
+    </div>
+  {/if}
 
-      <form onsubmit={(e) => { e.preventDefault(); handleSignIn(); }} class="flex flex-col gap-4">
-        <div class="grid gap-2">
-          <Label for="email">Email</Label>
-          <Input id="email" name="email" type="email" placeholder="you@example.com" bind:value={email} required />
-        </div>
-        <div class="grid gap-2">
-          <div class="flex items-center justify-between">
-            <Label for="password">Password</Label>
-            <a href="/forgot-password" class="text-xs text-muted-foreground hover:text-foreground transition-colors">
-              Forgot password?
-            </a>
-          </div>
-          <div class="password-input-wrapper">
-            <Input id="password" name="password" type={showPassword ? 'text' : 'password'} placeholder="••••••••" bind:value={password} required />
-            <button type="button" class="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} onclick={() => showPassword = !showPassword}>
-              {#if showPassword}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-              {:else}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              {/if}
-            </button>
-          </div>
-        </div>
-        <Button type="submit" class="w-full" disabled={submitting}>
-          {submitting ? "Signing in…" : "Sign In"}
-        </Button>
-      </form>
-    </Card.Content>
-    <Card.Footer class="flex justify-center">
-      <a href="/signup" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
-        Don't have an account? Sign up
-      </a>
-    </Card.Footer>
-  </Card.Root>
-</div>
+  <OAuthButtons disabled={serverAuthIssue} />
+
+  <div class="auth-or" aria-hidden="true">
+    <span class="auth-or-line"></span>
+    <span class="wl-eyebrow">or</span>
+    <span class="auth-or-line"></span>
+  </div>
+
+  <form onsubmit={(e) => { e.preventDefault(); handleSignIn(); }} class="flex flex-col gap-4">
+    <div class="wl-field">
+      <label for="email" class="wl-label">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        class="wl-input"
+        placeholder="you@example.com"
+        bind:value={email}
+        required
+        disabled={serverAuthIssue}
+        autocomplete="email"
+      />
+    </div>
+    <div class="wl-field">
+      <div class="flex items-center justify-between gap-2">
+        <label for="password" class="wl-label">Password</label>
+        <a href="/forgot-password" class="wl-link text-[13px]">Forgot password?</a>
+      </div>
+      <div class="password-input-wrapper">
+        <input
+          id="password"
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          class="wl-input"
+          placeholder="••••••••"
+          bind:value={password}
+          required
+          disabled={serverAuthIssue}
+          autocomplete="current-password"
+        />
+        <button
+          type="button"
+          class="password-toggle"
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          aria-pressed={showPassword}
+          onclick={() => showPassword = !showPassword}
+          disabled={serverAuthIssue}
+        >
+          {#if showPassword}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          {:else}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          {/if}
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="wl-btn wl-btn-primary wl-btn-lg wl-btn-block mt-1" disabled={submitting || serverAuthIssue}>
+      {submitting ? "Signing in…" : "Sign In"}
+    </button>
+  </form>
+
+  {#snippet after()}
+    <p class="wl-caption">
+      Don't have an account? <a href="/signup" class="wl-link">Sign up</a>
+    </p>
+  {/snippet}
+</AuthShell>
 
 <style>
+  .auth-alert-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+  }
+  .auth-or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .auth-or-line {
+    height: 1px;
+    flex: 1;
+    background: hsl(var(--border));
+  }
   .password-input-wrapper {
     position: relative;
     display: flex;
     align-items: center;
   }
   .password-input-wrapper :global(input) {
-    padding-right: 2.5rem;
+    padding-right: 2.75rem;
   }
   .password-toggle {
     position: absolute;
-    right: 0.5rem;
+    right: 0.25rem;
     top: 50%;
     transform: translateY(-50%);
-    background: none;
-    border: none;
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
     color: hsl(var(--muted-foreground));
     cursor: pointer;
-    padding: 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    transition:
+      color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease;
   }
-  .password-toggle:hover {
+  .password-toggle:hover:not(:disabled) {
     color: hsl(var(--foreground));
+    background: hsl(var(--foreground) / 0.06);
+  }
+  .password-toggle:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 </style>

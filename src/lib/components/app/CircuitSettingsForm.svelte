@@ -11,39 +11,43 @@
 </script>
 
 <div class="circuit-settings">
-  <div class="settings-field">
-    <label for="boardType" class="settings-label">Microcontroller</label>
-    <select bind:value={settings.boardType} id="boardType" class="settings-select">
+  <div class="wl-field settings-field">
+    <label for="boardType" class="wl-label settings-label">Microcontroller</label>
+    <select bind:value={settings.boardType} id="boardType" class="wl-input settings-select">
       <option value={MicroControllerType.ARDUINO_UNO}>Arduino Uno</option>
       <option value={MicroControllerType.ARDUINO_MEGA}>Arduino Mega</option>
     </select>
   </div>
 
-  <div class="settings-field">
-    <label for="max-time-per-move" class="settings-label">Milliseconds per move</label>
+  <div class="wl-field settings-field">
+    <label for="max-time-per-move" class="wl-label settings-label">Milliseconds per move</label>
     <input
       bind:value={settings.maxTimePerMove}
       type="number"
       id="max-time-per-move"
-      class="settings-input"
+      class="wl-input settings-input"
     />
+    <p class="wl-help">Delay between simulated circuit steps.</p>
   </div>
 
   <div class="settings-field">
-    <div class="settings-checkbox-row">
+    <label class="toggle-row" for="custom-led-color">
       <input
         type="checkbox"
         bind:checked={settings.customLedColor}
         id="custom-led-color"
         class="settings-checkbox"
       />
-      <label for="custom-led-color" class="settings-label settings-label-inline">Custom LED color</label>
-    </div>
+      <span class="toggle-copy">
+        <span class="wl-label settings-label-inline">Custom LED color</span>
+        <span class="wl-help">Use a fixed color instead of the default LED state.</span>
+      </span>
+    </label>
   </div>
 
   {#if settings.customLedColor}
-    <div class="settings-field">
-      <span class="settings-label" id="led-color-label">LED color</span>
+    <div class="wl-field settings-field color-reveal wl-animate-fade">
+      <span class="wl-label settings-label" id="led-color-label">LED color</span>
       <div class="color-grid" role="radiogroup" aria-labelledby="led-color-label">
         {#each ledColors as color (color)}
           <button
@@ -61,8 +65,8 @@
     </div>
   {/if}
 
-  <div class="settings-field">
-    <label for="touch-skin-color" class="settings-label">Touch sensor finger color</label>
+  <div class="wl-field settings-field">
+    <label for="touch-skin-color" class="wl-label settings-label">Touch sensor finger color</label>
     <div class="color-input-row">
       <input
         bind:value={settings.touchSkinColor}
@@ -74,8 +78,8 @@
     </div>
   </div>
 
-  <div class="settings-field">
-    <label for="background-color" class="settings-label">Arduino background color</label>
+  <div class="wl-field settings-field">
+    <label for="background-color" class="wl-label settings-label">Arduino background color</label>
     <div class="color-input-row">
       <input
         bind:value={settings.backgroundColor}
@@ -96,15 +100,48 @@
   }
 
   .settings-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
+    min-width: 0;
   }
 
   .settings-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
     color: hsl(var(--foreground));
+  }
+
+  .settings-select,
+  .settings-input {
+    max-width: 340px;
+    cursor: pointer;
+  }
+
+  .settings-input {
+    cursor: text;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    max-width: 460px;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--card) / 0.35);
+    cursor: pointer;
+    transition:
+      border-color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease;
+  }
+
+  .toggle-row:hover {
+    border-color: hsl(var(--border-strong));
+    background: hsl(var(--card) / 0.6);
+  }
+
+  .toggle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
   }
 
   .settings-label-inline {
@@ -112,77 +149,45 @@
     cursor: pointer;
   }
 
-  .settings-select {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    height: 36px;
-    padding: 0 0.75rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: border-color 150ms;
-  }
-
-  .settings-select:focus-visible {
-    outline: none;
-    border-color: hsl(var(--ring));
-    box-shadow: 0 0 0 2px hsla(var(--ring) / 0.3);
-  }
-
-  .settings-input {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    height: 36px;
-    padding: 0 0.75rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-size: 0.875rem;
-    transition: border-color 150ms;
-  }
-
-  .settings-input:focus-visible {
-    outline: none;
-    border-color: hsl(var(--ring));
-    box-shadow: 0 0 0 2px hsla(var(--ring) / 0.3);
-  }
-
-  .settings-checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
   .settings-checkbox {
     width: 1rem;
     height: 1rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
     accent-color: hsl(var(--primary));
     cursor: pointer;
+  }
+
+  .settings-checkbox:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   .color-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: 0.5rem;
+    padding-top: 0.125rem;
   }
 
   .color-swatch {
-    width: 32px;
-    height: 32px;
-    border-radius: 0.375rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: var(--ds-radius-md);
     border: 2px solid transparent;
     cursor: pointer;
-    transition: border-color 150ms, transform 150ms;
+    transition:
+      transform var(--ds-duration-fast) var(--ds-ease-out),
+      box-shadow var(--ds-duration-fast) ease;
   }
 
   .color-swatch:hover {
-    transform: scale(1.1);
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .color-swatch:active {
+    transform: scale(0.96);
   }
 
   .color-swatch:focus-visible {
@@ -191,8 +196,9 @@
   }
 
   .color-swatch.selected {
-    border-color: hsl(var(--foreground));
-    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 3px hsl(var(--foreground));
+    box-shadow:
+      0 0 0 2px hsl(var(--background)),
+      0 0 0 3px hsl(var(--foreground));
   }
 
   .color-input-row {
@@ -202,24 +208,39 @@
   }
 
   .settings-color-input {
-    width: 48px;
-    height: 36px;
+    width: 3rem;
+    height: 2.5rem;
     padding: 2px;
     border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    background: transparent;
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--background) / 0.7);
     cursor: pointer;
+    transition:
+      border-color var(--ds-duration-fast) ease,
+      box-shadow var(--ds-duration-fast) ease;
+  }
+
+  .settings-color-input:hover {
+    border-color: hsl(var(--border-strong));
   }
 
   .settings-color-input:focus-visible {
     outline: none;
     border-color: hsl(var(--ring));
-    box-shadow: 0 0 0 2px hsla(var(--ring) / 0.3);
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.16);
   }
 
   .color-value {
-    font-size: 0.8125rem;
-    color: hsl(var(--muted-foreground));
     font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  @media (max-width: 480px) {
+    .settings-select,
+    .settings-input,
+    .toggle-row {
+      max-width: none;
+    }
   }
 </style>

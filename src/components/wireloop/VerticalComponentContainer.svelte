@@ -5,7 +5,7 @@
 </script>
 
 <main class="h-full flex flex-col overflow-hidden" id="split-container">
-  <section id="top" class="flex-1 overflow-hidden min-h-0">
+  <section id="top" class="flex-1 overflow-hidden min-h-0 bg-background">
     {@render topContent()}
   </section>
 
@@ -17,11 +17,22 @@
 </main>
 
 <style>
+  #split-container {
+    background: hsl(var(--background));
+  }
+  #top {
+    background: hsl(var(--background));
+  }
+  #bottom {
+    background: hsl(var(--bg-surface));
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
   #bottom::-webkit-scrollbar { width: 6px; }
-  #bottom::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  #bottom::-webkit-scrollbar-track { background: transparent; }
   #bottom::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--ds-radius-pill);
   }
-  #bottom::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+  #bottom::-webkit-scrollbar-thumb:hover { background: hsl(var(--border-strong)); }
 </style>

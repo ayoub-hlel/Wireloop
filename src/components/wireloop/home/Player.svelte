@@ -132,8 +132,8 @@
   });
 </script>
 
-<div class="h-full w-full flex flex-col justify-center bg-bg-surface px-6 -mt-1">
-  <div class="w-full relative group">
+<div class="player-bar h-full w-full flex flex-col justify-center bg-bg-surface px-5">
+  <div class="scrub-wrap w-full">
     <input
       oninput={moveSlider}
       type="range"
@@ -143,98 +143,176 @@
       max={frames.length === 0 ? 0 : frames.length - 1}
       class="input-range-schematic"
       id="scrub-bar"
+      aria-label="Simulation step"
+      style="--scrub-progress: {frames.length > 1 ? (frameNumber / (frames.length - 1)) * 100 : 0}%"
     />
   </div>
-
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-1.5 ml-3">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-1">
       <button
         use:tooltip={{}}
         title="Previous Step"
+        aria-label="Previous step"
         onclick={prev}
         disabled={disablePlayer || frameNumber <= 0}
-        class="p-1 text-primary/60 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        class="player-step-btn"
       >
-        <i class="fa fa-step-backward text-base"></i>
+        <i class="fa fa-step-backward" aria-hidden="true"></i>
       </button>
-
       <button
         use:tooltip={{}}
         title={playing ? "Stop" : "Play"}
+        aria-label={playing ? "Stop simulation" : "Play simulation"}
         onclick={play}
         disabled={disablePlayer}
-        class="w-8 h-8 flex items-center justify-center rounded-full border-2 border-primary/40 text-primary hover:bg-primary/10 hover:border-primary transition-all active:scale-95"
+        class="player-play-btn wl-btn wl-btn-primary"
       >
         {#if playing}
-          <i class="fa fa-stop text-[10px]"></i>
+          <i class="fa fa-stop" aria-hidden="true"></i>
         {:else}
-          <i class="fa fa-play text-[10px] ml-0.5"></i>
+          <i class="fa fa-play player-play-icon" aria-hidden="true"></i>
         {/if}
       </button>
-
       <button
         use:tooltip={{position: "top"}}
         title="Next Step"
+        aria-label="Next step"
         onclick={next}
         disabled={disablePlayer || isLastFrame()}
-        class="p-1 text-primary/60 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        class="player-step-btn"
       >
-        <i class="fa fa-step-forward text-base"></i>
+        <i class="fa fa-step-forward" aria-hidden="true"></i>
       </button>
     </div>
-
-    <div class="font-mono text-[10px] text-text-muted tracking-wider whitespace-nowrap mr-2">
-      {frames.length > 0 ? frameNumber + 1 : 0} / {frames.length}
+    <div class="player-readout" aria-live="polite">
+      <span class="player-readout-current">{frames.length > 0 ? frameNumber + 1 : 0}</span>
+      <span class="player-readout-sep">/</span>
+      <span>{frames.length}</span>
     </div>
   </div>
 </div>
-
 <style>
+  .player-bar {
+    gap: 0.125rem;
+  }
+  .scrub-wrap {
+    display: flex;
+    align-items: center;
+    padding-block: 0.15rem;
+  }
   .input-range-schematic {
     width: 100%;
-    height: 4px;
-    background-color: var(--color-border);
-    border-radius: 9999px;
+    height: 20px;
     appearance: none;
+    -webkit-appearance: none;
     cursor: pointer;
     outline: none;
-    transition: all 0.2s;
-    background-image: linear-gradient(var(--color-primary), var(--color-primary));
+    border-radius: var(--ds-radius-pill);
+    background-color: transparent;
+    background-image:
+      linear-gradient(hsl(var(--accent)), hsl(var(--accent))),
+      linear-gradient(hsl(var(--border)), hsl(var(--border)));
     background-repeat: no-repeat;
-    background-size: 0% 100%;
+    background-size:
+      var(--scrub-progress, 0%) 4px,
+      100% 4px;
+    background-position: left center, left center;
   }
-
   .input-range-schematic::-webkit-slider-thumb {
     appearance: none;
-    width: 12px;
-    height: 12px;
-    background-color: var(--color-bg);
-    border: 2px solid var(--color-primary);
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background-color: hsl(var(--background));
+    border: 2px solid hsl(var(--accent));
     border-radius: 9999px;
-    box-shadow: var(--shadow-glow-blue);
-    transition: transform 0.2s;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--ds-duration-fast) var(--ds-ease-out);
   }
-
   .input-range-schematic::-webkit-slider-thumb:hover {
-    transform: scale(1.25);
+    transform: scale(1.18);
   }
-
+  .input-range-schematic::-webkit-slider-thumb:active {
+    transform: scale(1.05);
+  }
   .input-range-schematic::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
-    background-color: var(--color-bg);
-    border: 2px solid var(--color-primary);
+    width: 14px;
+    height: 14px;
+    background-color: hsl(var(--background));
+    border: 2px solid hsl(var(--accent));
     border-radius: 9999px;
-    box-shadow: var(--shadow-glow-blue);
-    transition: transform 0.2s;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--ds-duration-fast) var(--ds-ease-out);
   }
-
   .input-range-schematic::-moz-range-thumb:hover {
-    transform: scale(1.25);
+    transform: scale(1.18);
   }
-
   .input-range-schematic:disabled {
     cursor: not-allowed;
-    opacity: 0.3;
+    opacity: 0.35;
+  }
+  .input-range-schematic:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.75);
+    outline-offset: 4px;
+  }
+  .player-step-btn {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
+  }
+  .player-step-btn:hover:not(:disabled) {
+    background: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
+  }
+  .player-step-btn:active:not(:disabled) {
+    scale: 0.94;
+  }
+  .player-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .player-play-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0;
+    font-size: 0.6875rem;
+    border-radius: var(--ds-radius-pill);
+    margin-inline: 0.15rem;
+  }
+  .player-play-icon {
+    margin-left: 2px;
+  }
+  .player-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--card) / 0.45);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+  .player-readout-current {
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+  .player-readout-sep {
+    opacity: 0.5;
   }
 </style>

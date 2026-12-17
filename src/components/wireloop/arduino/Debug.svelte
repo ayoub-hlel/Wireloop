@@ -69,77 +69,82 @@
   }
 </script>
 
-<div class="flex flex-col bg-bg-surface">
-  <div class="p-3 border-b border-border bg-bg flex items-center justify-between">
-    <div class="flex items-center space-x-3">
-      <div class="pin-label">DBG_CH_1</div>
-      <h2 class="!text-base !m-0 font-mono font-bold text-primary uppercase tracking-widest leading-none">Logic Analyzer</h2>
+<div class="logic-analyzer flex flex-col bg-bg-surface">
+  <div class="analyzer-header">
+    <div class="analyzer-heading">
+      <span class="analyzer-heading-icon" aria-hidden="true"><i class="fa fa-bar-chart"></i></span>
+      <div class="analyzer-heading-text">
+        <h2 class="analyzer-title">Logic Analyzer</h2>
+        <span class="analyzer-channel">DBG_CH_1</span>
+      </div>
     </div>
-    
-    <div class="flex items-center space-x-2">
-      <button 
-        onclick={continueDebug} 
+
+    <div class="analyzer-actions">
+      <button
+        onclick={continueDebug}
         disabled={disableDebugBtn}
         aria-label="Continue execution"
-        class="btn-schematic !w-9 !h-9 p-0 flex items-center justify-center group"
+        class="wl-btn wl-btn-ghost wl-btn-icon analyzer-icon-btn"
         title="Continue Execution"
       >
-        <i class="fa fa-play text-sm group-hover:scale-110 transition-transform"></i>
+        <i class="fa fa-play" aria-hidden="true"></i>
       </button>
-      <button 
-        onclick={stopDebug} 
+      <button
+        onclick={stopDebug}
         disabled={disableDebugBtn}
         aria-label="Halt execution"
-        class="btn-schematic !w-9 !h-9 p-0 flex items-center justify-center !border-danger !text-danger group"
+        class="wl-btn wl-btn-danger wl-btn-icon analyzer-icon-btn"
         title="Halt Execution"
       >
-        <i class="fa fa-stop text-sm group-hover:scale-110 transition-transform"></i>
+        <i class="fa fa-stop" aria-hidden="true"></i>
       </button>
-      <div class="w-[1px] h-6 bg-border mx-1"></div>
-      <div class="flex items-center space-x-2 px-2">
-        <span class="led" class:led-green={debugStart} class:led-off={!debugStart}></span>
-        <span class="font-mono text-[10px] uppercase opacity-50">{debugStart ? 'CORE_ATTACHED' : 'IDLE'}</span>
+      <span class="analyzer-sep" aria-hidden="true"></span>
+      <div class="analyzer-status">
+        <span class="led" class:led-green={debugStart} class:led-off={!debugStart} aria-hidden="true"></span>
+        <span>{debugStart ? 'Attached' : 'Idle'}</span>
       </div>
     </div>
   </div>
 
-  <div class="p-4 bg-grid-schematic-dense" style="background-size: 12px 12px;">
-    <div class="card-schematic overflow-hidden">
-      <table class="w-full text-left font-mono text-xs border-collapse">
+  <div class="analyzer-body">
+    <div class="wl-card analyzer-card">
+      <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-bg border-b border-border">
-            <th class="p-3 text-primary uppercase tracking-tighter border-r border-border w-1/3">Register / Var</th>
-            <th class="p-3 text-primary uppercase tracking-tighter border-r border-border w-1/4">Type</th>
-            <th class="p-3 text-primary uppercase tracking-tighter">Current Value</th>
+          <tr>
+            <th class="analyzer-th col-var">Register / Var</th>
+            <th class="analyzer-th col-type">Type</th>
+            <th class="analyzer-th">Current Value</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border/50">
+        <tbody>
           {#each variables as variable (variable.name)}
-            <tr class="hover:bg-primary/5 transition-colors group">
-              <td class="p-3 border-r border-border font-bold text-text group-hover:text-primary transition-colors">{variable.name}</td>
-              <td class="p-3 border-r border-border text-text-muted italic">{variable.type}</td>
-              <td class="p-3">
+            <tr class="analyzer-row">
+              <td class="analyzer-td col-var analyzer-name">{variable.name}</td>
+              <td class="analyzer-td col-type analyzer-type">{variable.type}</td>
+              <td class="analyzer-td analyzer-value">
                 {#if variable.type === 'Colour'}
-                  <div class="flex items-center space-x-2">
-                    <div class="w-4 h-4 rounded-sm border border-border shadow-sm" style="background-color: {colorValueHex(variable.value)}"></div>
-                    <span class="text-primary font-bold">{colorValueString(variable.value)}</span>
+                  <div class="analyzer-color-value">
+                    <span class="analyzer-swatch" style="background-color: {colorValueHex(variable.value)}"></span>
+                    <span class="analyzer-color-text">{colorValueString(variable.value)}</span>
                   </div>
                 {:else if variable.type === 'List Colour'}
-                  <div class="flex flex-wrap gap-1">
+                  <div class="analyzer-color-list">
                     {#each parseColorList(variable.value) as colorValue, ci (ci)}
-                      <div class="w-3 h-3 rounded-sm border border-border shadow-sm" style="background-color: {rgbToHex(colorValue)}" title={rgbToHex(colorValue)}></div>
+                      <span class="analyzer-swatch analyzer-swatch-sm" style="background-color: {rgbToHex(colorValue)}" title={rgbToHex(colorValue)}></span>
                     {/each}
                   </div>
                 {:else}
-                  <span class="data-readout py-0.5 px-2 !bg-transparent !border-none !shadow-none">{variable.value}</span>
+                  <span class="analyzer-readout">{variable.value}</span>
                 {/if}
               </td>
             </tr>
           {/each}
           {#if variables.length === 0}
             <tr>
-              <td colspan="3" class="p-12 text-center text-text-subtle font-mono uppercase tracking-[0.3em] text-[10px]">
-                No active data streams detected.
+              <td colspan="3" class="analyzer-empty">
+                <span class="analyzer-empty-icon" aria-hidden="true"><i class="fa fa-circle-o-notch"></i></span>
+                <span class="analyzer-empty-title">No active data streams</span>
+                <span class="analyzer-empty-copy">Run a debug session to inspect variables here.</span>
               </td>
             </tr>
           {/if}
@@ -148,3 +153,224 @@
     </div>
   </div>
 </div>
+
+<style>
+  .logic-analyzer {
+    background: hsl(var(--bg-surface));
+  }
+  .analyzer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.875rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--background));
+    flex-shrink: 0;
+  }
+  .analyzer-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .analyzer-heading-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--ds-radius-md);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.65);
+    color: hsl(var(--accent));
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+  .analyzer-heading-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .analyzer-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+    white-space: nowrap;
+  }
+  .analyzer-channel {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+  .analyzer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .analyzer-icon-btn {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.6875rem;
+  }
+  .analyzer-sep {
+    width: 1px;
+    height: 1.1rem;
+    margin-inline: 0.2rem;
+    background: hsl(var(--border));
+  }
+  .analyzer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--card) / 0.5);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+  .led-off {
+    background: hsl(var(--text-subtle) / 0.55);
+  }
+  .analyzer-body {
+    padding: 0.65rem 0.75rem 0.75rem;
+    background: hsl(var(--bg-surface));
+  }
+  .analyzer-card {
+    overflow: hidden;
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--card) / 0.55);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
+    font-family: var(--font-mono);
+  }
+  .analyzer-card table {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .analyzer-th {
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--background) / 0.5);
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .col-var {
+    width: 36%;
+  }
+  .col-type {
+    width: 24%;
+  }
+  .analyzer-th + .analyzer-th,
+  .analyzer-td + .analyzer-td {
+    border-left: 1px solid hsl(var(--border));
+  }
+  .analyzer-row {
+    transition: background var(--ds-duration-fast) ease;
+  }
+  .analyzer-row:hover {
+    background: hsl(var(--foreground) / 0.035);
+  }
+  .analyzer-td {
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid hsl(var(--border));
+    color: hsl(var(--foreground));
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .analyzer-row:last-child .analyzer-td {
+    border-bottom: none;
+  }
+  .analyzer-name {
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .analyzer-type {
+    color: hsl(var(--muted-foreground));
+  }
+  .analyzer-value {
+    font-variant-numeric: tabular-nums;
+  }
+  .analyzer-readout {
+    color: hsl(var(--foreground));
+  }
+  .analyzer-color-value {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .analyzer-swatch {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--ds-radius-xs);
+    border: 1px solid hsl(var(--border-strong));
+    flex-shrink: 0;
+  }
+  .analyzer-swatch-sm {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .analyzer-color-text {
+    color: hsl(var(--foreground));
+  }
+  .analyzer-color-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .analyzer-empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-bottom: none;
+  }
+  .analyzer-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0 auto 0.4rem;
+    border-radius: var(--ds-radius-lg);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--background) / 0.5);
+    color: hsl(var(--muted-foreground));
+    font-size: 0.75rem;
+  }
+  .analyzer-empty-title {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .analyzer-empty-copy {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: hsl(var(--muted-foreground));
+  }
+  @media (max-width: 400px) {
+    .analyzer-channel {
+      display: none;
+    }
+    .analyzer-status {
+      display: none;
+    }
+  }
+</style>

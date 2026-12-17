@@ -1,13 +1,12 @@
-<div class="skeleton-card">
-  <div class="skeleton-thumbnail"></div>
+<div class="skeleton-card wl-card" aria-hidden="true">
+  <div class="skeleton-thumbnail wl-skeleton"></div>
   <div class="skeleton-body">
-    <div class="skeleton-line skeleton-line-lg"></div>
-    <div class="skeleton-line skeleton-line-sm"></div>
-  </div>
-  <div class="skeleton-actions">
-    <div class="skeleton-action"></div>
-    <div class="skeleton-action"></div>
-    <div class="skeleton-action"></div>
+    <div class="skeleton-line skeleton-line-lg wl-skeleton"></div>
+    <div class="skeleton-line skeleton-line-sm wl-skeleton"></div>
+    <div class="skeleton-chips">
+      <div class="skeleton-chip wl-skeleton"></div>
+      <div class="skeleton-chip skeleton-chip-wide wl-skeleton"></div>
+    </div>
   </div>
 </div>
 
@@ -16,66 +15,54 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: var(--project-card-width);
-    height: var(--project-card-height);
-    border-radius: var(--ds-radius-lg);
+    height: 100%;
+    border-radius: var(--ds-radius-xl);
     overflow: hidden;
-    justify-self: center;
-    background-color: hsl(var(--card));
-    border: var(--ds-border-width) solid hsl(var(--border));
   }
 
   .skeleton-thumbnail {
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--secondary)) 50%, hsl(var(--muted)) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    border-radius: 0;
+    border-bottom: 1px solid hsl(var(--border));
   }
 
   .skeleton-body {
-    flex: 1;
-    padding: var(--ds-space-3) calc(var(--ds-space-3) + 2px) var(--ds-space-2);
+    padding: 0.9375rem 1rem 1.0625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   .skeleton-line {
     height: 0.625rem;
     border-radius: var(--ds-radius-xs);
-    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--secondary)) 50%, hsl(var(--muted)) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
   }
 
   .skeleton-line-lg {
-    width: 70%;
-    margin-bottom: var(--ds-space-2);
+    width: 62%;
   }
 
   .skeleton-line-sm {
-    width: 40%;
+    width: 36%;
     height: 0.5rem;
   }
 
-  .skeleton-actions {
+  .skeleton-chips {
     display: flex;
     align-items: center;
-    gap: 0;
-    padding: var(--ds-space-2);
-    border-top: var(--ds-border-width) solid hsl(var(--border));
+    gap: 0.5rem;
+    margin-top: 0.25rem;
   }
 
-  .skeleton-action {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--ds-radius-sm);
-    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--secondary)) 50%, hsl(var(--muted)) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+  .skeleton-chip {
+    width: 3.25rem;
+    height: 1.375rem;
+    border-radius: 999px;
   }
 
-  @keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+  .skeleton-chip-wide {
+    width: 5rem;
   }
 
   @media (max-width: 768px) {

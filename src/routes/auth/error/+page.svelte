@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from "$app/stores";
-  import { Button } from "$lib/components/ui/button/index.js";
-  import * as Card from "$lib/components/ui/card/index.js";
+  import AuthShell from "$lib/components/auth/AuthShell.svelte";
 
   let errorMsg = $derived(
     $page.url.searchParams.get("error")
@@ -14,25 +13,32 @@
   <title>Wireloop — Auth Error</title>
 </svelte:head>
 
-<nav class="fixed top-0 left-0 right-0 z-50 h-14 bg-surface border-b border-border flex items-center px-6">
-  <a href="/" class="flex items-center gap-2 no-underline">
-    <img src="/LOGO%20-%20Inversed.svg" alt="Wireloop" class="h-8 w-auto brightness-110" />
-  </a>
-</nav>
+<AuthShell eyebrow="ERROR" title="Sign-in failed" description="Something went wrong during sign-in">
+  <div class="wl-alert wl-alert-danger auth-error-alert" role="alert">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="auth-alert-icon shrink-0">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <span class="auth-error-msg">{errorMsg}</span>
+  </div>
+  <button type="button" class="wl-btn wl-btn-primary wl-btn-lg wl-btn-block" onclick={() => window.location.href = "/login"}>
+    Back to sign in
+  </button>
+</AuthShell>
 
-<div class="min-h-screen flex items-center justify-center px-4 pt-14 bg-background">
-  <Card.Root class="w-full max-w-sm">
-    <Card.Header>
-      <Card.Title class="text-center">Authentication Error</Card.Title>
-      <Card.Description class="text-center">Something went wrong during sign-in</Card.Description>
-    </Card.Header>
-    <Card.Content class="flex flex-col gap-4">
-      <div class="p-3 rounded-md text-sm bg-destructive/10 border border-destructive/30 text-destructive">
-        {errorMsg}
-      </div>
-      <Button class="w-full" onclick={() => window.location.href = "/login"}>
-        Back to sign in
-      </Button>
-    </Card.Content>
-  </Card.Root>
-</div>
+<style>
+  .auth-alert-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+  }
+  .auth-error-alert {
+    overflow-wrap: anywhere;
+  }
+  .auth-error-msg {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+</style>

@@ -133,20 +133,21 @@
   const tooltipStyle = { position: "top", theme: "nav-tooltip" };
 </script>
 
-<div class="flex flex-col h-full bg-bg">
-  <div class="p-3 border-b border-border bg-bg-surface flex items-center justify-between">
-    <div class="flex items-center space-x-3">
-      <div class="pin-label">UART_0</div>
-      <h2 class="!text-base !m-0 font-mono font-bold text-primary uppercase tracking-widest leading-none">Serial Console</h2>
+<div class="serial-console flex flex-col h-full bg-bg">
+  <div class="serial-header">
+    <div class="serial-heading">
+      <span class="serial-heading-icon" aria-hidden="true"><i class="fa fa-terminal"></i></span>
+      <div class="serial-heading-text">
+        <h2 class="serial-title">Serial Console</h2>
+        <span class="serial-channel">UART_0</span>
+      </div>
     </div>
 
-    <div class="flex items-center space-x-4">
-      <div class="flex items-center space-x-2">
-        <span class="led" class:led-green={arduinoStatus === PortState.OPEN} class:led-off={arduinoStatus === PortState.CLOSE} class:led-blue={arduinoStatus === PortState.UPLOADING}></span>
-        <span class="font-mono text-[10px] uppercase opacity-60" role="status" aria-live="polite">
-          {#if arduinoStatus === PortState.OPEN}LINK_ESTABLISHED{:else if arduinoStatus === PortState.UPLOADING}SYNC_IN_PROGRESS{:else}NO_LINK{/if}
-        </span>
-      </div>
+    <div class="serial-status" role="status" aria-live="polite">
+      <span class="led" class:led-green={arduinoStatus === PortState.OPEN} class:led-blue={arduinoStatus === PortState.UPLOADING} class:led-off={arduinoStatus !== PortState.OPEN && arduinoStatus !== PortState.UPLOADING} aria-hidden="true"></span>
+      <span>
+        {#if arduinoStatus === PortState.OPEN}Connected{:else if arduinoStatus === PortState.UPLOADING}Uploading{:else if arduinoStatus === PortState.OPENNING}Connecting{:else if arduinoStatus === PortState.CLOSING}Disconnecting{:else}Disconnected{/if}
+      </span>
     </div>
   </div>
 
@@ -157,113 +158,328 @@
     aria-label="Serial messages"
     aria-live="polite"
     aria-busy={arduinoStatus === PortState.UPLOADING}
-    class="flex-grow p-4 overflow-y-auto font-mono text-xs space-y-1 bg-grid-schematic-dense"
-    style="background-size: 12px 12px;"
+    class="serial-stream flex-grow overflow-y-auto"
   >
     {#each messages as mes (mes.id)}
-      <div class="flex items-start space-x-2 opacity-90 hover:opacity-100 transition-opacity">
-        <span class="text-[10px] text-text-muted mt-0.5">[{mes.time}]</span>
-        <span class={mes.type === 'Computer' ? 'text-primary' : 'text-success'}>
-          {mes.type === 'Computer' ? '>>' : '<<'}
-        </span>
-        <span class="break-all">{mes.message}</span>
+      <div class="serial-row" class:is-computer={mes.type === 'Computer'}>
+        <span class="serial-time">[{mes.time}]</span>
+        <span class="serial-arrow">{mes.type === 'Computer' ? '>>' : '<<'}</span>
+        <span class="serial-text">{mes.message}</span>
       </div>
     {/each}
     {#if messages.length === 0}
-      <div class="h-full flex items-center justify-center text-text-subtle font-mono uppercase tracking-[0.2em] text-[10px] animate-pulse">
-        Waiting for serial data...
+      <div class="serial-empty">
+        <span class="serial-empty-icon" aria-hidden="true"><i class="fa fa-exchange"></i></span>
+        <span class="serial-empty-title">Waiting for serial data</span>
+        <span class="serial-empty-copy">Connect a board and send a message, or upload code to see output here.</span>
       </div>
     {/if}
   </section>
 
-  <div class="p-4 border-t border-border bg-bg-surface shadow-card">
-    <div class="flex items-center space-x-2">
-      <div class="flex-grow relative">
-        <form onsubmit={(e) => { e.preventDefault(); sendMessage(); }}>
-          <input
-            id="serial-message"
-            name="serialMessage"
-            aria-label="Serial message"
-            readonly={!(arduinoStatus === PortState.OPEN)}
-            type="text"
-            bind:value={messageToSend}
-            placeholder={arduinoStatus === PortState.OPEN ? "type a message..." : "connect port first"}
-            class="input-schematic w-full pl-3 pr-10 !bg-bg/50"
-          />
-        </form>
-        <button
-          disabled={!(arduinoStatus === PortState.OPEN)}
-          onclick={sendMessage}
-          class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-primary hover:text-primary-glow disabled:text-text-subtle transition-colors"
-          aria-label="Send message"
-        >
-          <i class="fa fa-paper-plane"></i>
-        </button>
-      </div>
+  <div class="serial-footer">
+    <form class="composer-row" onsubmit={(e) => { e.preventDefault(); sendMessage(); }}>
+      <input
+        id="serial-message"
+        name="serialMessage"
+        aria-label="Serial message"
+        readonly={!(arduinoStatus === PortState.OPEN)}
+        type="text"
+        bind:value={messageToSend}
+        placeholder={arduinoStatus === PortState.OPEN ? "Type a message..." : "Connect port first"}
+        class="wl-input serial-input"
+      />
+      <button
+        type="button"
+        disabled={!(arduinoStatus === PortState.OPEN)}
+        onclick={sendMessage}
+        class="wl-btn wl-btn-primary wl-btn-icon composer-send"
+        aria-label="Send message"
+        title="Send message"
+      >
+        <i class="fa fa-paper-plane" aria-hidden="true"></i>
+      </button>
+    </form>
 
-      <div class="flex items-center space-x-2 border-l border-border pl-4 ml-2">
-        <button
-          use:tooltip={tooltipStyle}
-          title={arduinoStatus === PortState.OPEN ? "Disconnect" : "Connect"}
-          aria-label={arduinoStatus === PortState.OPEN ? "Disconnect from Arduino" : "Connect to Arduino"}
-          onclick={connectOrDisconnectArduino}
-          class="btn-schematic !w-10 !h-10 p-0 flex items-center justify-center"
-          class:!border-danger={arduinoStatus === PortState.OPEN}
-          class:!text-danger={arduinoStatus === PortState.OPEN}
-        >
-          <i class="fa text-lg" class:fa-plug={arduinoStatus === PortState.CLOSE} class:fa-unlink={arduinoStatus === PortState.OPEN}></i>
-        </button>
+    <div class="serial-actions">
+      <button
+        use:tooltip={tooltipStyle}
+        title={arduinoStatus === PortState.OPEN ? "Disconnect" : "Connect"}
+        aria-label={arduinoStatus === PortState.OPEN ? "Disconnect from Arduino" : "Connect to Arduino"}
+        onclick={connectOrDisconnectArduino}
+        class="wl-btn wl-btn-sm serial-action-btn"
+        class:wl-btn-primary={arduinoStatus !== PortState.OPEN}
+        class:wl-btn-danger={arduinoStatus === PortState.OPEN}
+      >
+        <i class="fa" class:fa-plug={arduinoStatus === PortState.CLOSE} class:fa-unlink={arduinoStatus === PortState.OPEN} aria-hidden="true"></i>
+        <span>{arduinoStatus === PortState.OPEN ? "Disconnect" : arduinoStatus === PortState.OPENNING ? "Connecting" : arduinoStatus === PortState.CLOSING ? "Disconnecting" : "Connect"}</span>
+      </button>
 
-        <button
-          use:tooltip={tooltipStyle}
-          title="Upload to Hardware"
-          aria-label="Upload code to Arduino"
-          disabled={!(arduinoStatus === PortState.CLOSE)}
-          onclick={uploadCode}
-          class="btn-schematic !w-10 !h-10 p-0 flex items-center justify-center"
-        >
-          <i class="fa text-lg {uploadingClass}"></i>
-        </button>
+      <button
+        use:tooltip={tooltipStyle}
+        title="Upload to Hardware"
+        aria-label="Upload code to Arduino"
+        disabled={!(arduinoStatus === PortState.CLOSE)}
+        onclick={uploadCode}
+        class="wl-btn wl-btn-ghost wl-btn-sm serial-action-btn"
+      >
+        <i class="fa {uploadingClass}" aria-hidden="true"></i>
+        <span>{arduinoStatus === PortState.UPLOADING ? "Uploading" : "Upload"}</span>
+      </button>
 
-        <button
-          use:tooltip={tooltipStyle}
-          title="Clear Buffer"
-          aria-label="Clear serial messages"
-          onclick={clearMessages}
-          class="btn-schematic !w-10 !h-10 p-0 flex items-center justify-center"
-        >
-          <i class="fa fa-trash text-lg"></i>
-        </button>
+      <div class="serial-actions-spacer"></div>
 
-        <button
-          use:tooltip={tooltipStyle}
-          title="Toggle Auto-Scroll"
-          aria-label="Toggle serial auto-scroll"
-          aria-pressed={autoScroll}
-          onclick={() => autoScroll = !autoScroll}
-          class="btn-schematic !w-10 !h-10 p-0 flex items-center justify-center transition-all"
-          class:!bg-primary={autoScroll}
-          class:!text-bg={autoScroll}
-          class:!border-primary={autoScroll}
-        >
-          <i class="fa fa-angle-double-down text-lg"></i>
-        </button>
-      </div>
+      <button
+        use:tooltip={tooltipStyle}
+        title="Clear Buffer"
+        aria-label="Clear serial messages"
+        onclick={clearMessages}
+        class="wl-btn wl-btn-subtle wl-btn-icon serial-icon-btn"
+      >
+        <i class="fa fa-trash" aria-hidden="true"></i>
+      </button>
+
+      <button
+        use:tooltip={tooltipStyle}
+        title="Toggle Auto-Scroll"
+        aria-label="Toggle serial auto-scroll"
+        aria-pressed={autoScroll}
+        onclick={() => autoScroll = !autoScroll}
+        class="wl-btn wl-btn-subtle wl-btn-icon serial-icon-btn"
+        class:serial-toggle-on={autoScroll}
+      >
+        <i class="fa fa-angle-double-down" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
 </div>
 
 <style>
-  #messages::-webkit-scrollbar { width: 6px; }
-  #messages::-webkit-scrollbar-track { background: hsl(var(--background)); }
-  #messages::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: var(--radius);
+  .serial-console {
+    background: hsl(var(--background));
   }
-  #messages::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
-
-  button:focus-visible, input:focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
+  .serial-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.875rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background: hsl(var(--bg-surface) / 0.6);
+    flex-shrink: 0;
+  }
+  .serial-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .serial-heading-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--ds-radius-md);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.65);
+    color: hsl(var(--accent));
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+  .serial-heading-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .serial-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+    white-space: nowrap;
+  }
+  .serial-channel {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+  .serial-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--card) / 0.5);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .led-off {
+    background: hsl(var(--text-subtle) / 0.55);
+  }
+  .serial-stream {
+    padding: 0.75rem 0.875rem;
+    background: hsl(var(--background));
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .serial-stream:has(.serial-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  .serial-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: var(--ds-radius-sm);
+    color: hsl(var(--foreground));
+    transition: background var(--ds-duration-fast) ease;
+  }
+  .serial-row:hover {
+    background: hsl(var(--foreground) / 0.035);
+  }
+  .serial-time {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: hsl(var(--text-subtle));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.8;
+  }
+  .serial-arrow {
+    flex-shrink: 0;
+    font-weight: 500;
+    color: hsl(var(--success));
+    line-height: 1.5;
+  }
+  .serial-row.is-computer .serial-arrow {
+    color: hsl(var(--accent));
+  }
+  .serial-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .serial-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    text-align: center;
+    font-family: var(--font-sans);
+  }
+  .serial-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.25rem;
+    border-radius: var(--ds-radius-lg);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.45);
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+  }
+  .serial-empty-title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: hsl(var(--foreground));
+  }
+  .serial-empty-copy {
+    max-width: 16rem;
+    font-size: 12px;
+    line-height: 1.5;
+    color: hsl(var(--muted-foreground));
+    text-wrap: pretty;
+  }
+  .serial-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem 0.7rem;
+    border-top: 1px solid hsl(var(--border));
+    background: hsl(var(--bg-surface) / 0.6);
+    flex-shrink: 0;
+  }
+  .composer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .serial-input {
+    height: 2.125rem;
+    min-width: 0;
+    flex: 1;
+    padding: 0 0.7rem;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--background) / 0.75);
+  }
+  .serial-input:read-only {
+    opacity: 0.7;
+    cursor: default;
+  }
+  .composer-send {
+    width: 2.125rem;
+    height: 2.125rem;
+    min-height: 2.125rem;
+    padding: 0;
+    font-size: 0.6875rem;
+    flex-shrink: 0;
+  }
+  .serial-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .serial-action-btn {
+    height: 2rem;
+    padding: 0 0.7rem;
+    gap: 0.4rem;
+    font-size: 12.5px;
+  }
+  .serial-action-btn i {
+    font-size: 0.6875rem;
+  }
+  .serial-actions-spacer {
+    flex: 1;
+  }
+  .serial-icon-btn {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+    border: 1px solid transparent;
+  }
+  .serial-icon-btn:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--border));
+  }
+  .serial-toggle-on {
+    background: hsl(var(--accent) / 0.1);
+    border-color: hsl(var(--accent) / 0.35);
+    color: hsl(var(--accent));
+  }
+  @media (max-width: 400px) {
+    .serial-action-btn span {
+      display: none;
+    }
+    .serial-action-btn {
+      padding: 0 0.55rem;
+    }
   }
 </style>

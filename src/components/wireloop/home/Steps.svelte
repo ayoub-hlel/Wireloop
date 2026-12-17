@@ -35,50 +35,133 @@
   }
 </script>
 
-<div bind:this={stepContainer} class="w-full min-h-full bg-bg-surface p-4" id="steps">
-  <div class="space-y-3">
-    {#each frames as frame, i (i)}
-      <div
-        onclick={() => changeFrame(i)}
-        onkeydown={(e) => e.key === 'Enter' && changeFrame(i)}
-        role="button"
-        tabindex="0"
-        class="card-schematic p-4 cursor-pointer transition-all duration-200 group"
-        class:current={i === $currentStepStore}
-        class:active={i === $currentStepStore}
-      >
-        <div class="flex items-start space-x-4">
-          <div class="pin-label flex-shrink-0 mt-0.5">
-            {i + 1}
-          </div>
-          <div class="flex-grow font-sans text-sm leading-relaxed" class:text-primary={i === $currentStepStore}>
-            {frame.explanation}
-          </div>
-        </div>
-        
+<div bind:this={stepContainer} class="steps-list w-full min-h-full bg-bg-surface" id="steps">
+  {#each frames as frame, i (i)}
+    <div
+      onclick={() => changeFrame(i)}
+      onkeydown={(e) => e.key === 'Enter' && changeFrame(i)}
+      role="button"
+      tabindex="0"
+      class="step-row"
+      class:current={i === $currentStepStore}
+      class:active={i === $currentStepStore}
+    >
+      <span class="step-number" aria-hidden="true">{i + 1}</span>
+      <div class="step-content">
+        <p class="step-text">{frame.explanation}</p>
         {#if i === $currentStepStore}
-          <div class="mt-2 flex items-center space-x-2">
-            <span class="led led-blue"></span>
-            <span class="font-mono text-[10px] uppercase tracking-tighter opacity-50">Active State</span>
+          <div class="step-active">
+            <span class="led led-blue" aria-hidden="true"></span>
+            <span class="step-active-label">Active State</span>
           </div>
         {/if}
       </div>
-    {/each}
-  </div>
+    </div>
+  {/each}
 </div>
 
 <style>
-  .card-schematic.current {
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-glow-blue);
-    background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  .steps-list {
+    display: flex;
+    flex-direction: column;
   }
-  
-  #steps::-webkit-scrollbar { width: 6px; }
-  #steps::-webkit-scrollbar-track { background: hsl(var(--background)); }
-  #steps::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: var(--radius);
+  .step-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem 0.8rem 1.125rem;
+    cursor: pointer;
+    border-bottom: 1px solid hsl(var(--border));
+    background: transparent;
+    transition:
+      background var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
   }
-  #steps::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+  .step-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: hsl(var(--accent));
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+  }
+  .step-row:hover {
+    background: hsl(var(--foreground) / 0.035);
+  }
+  .step-row:active {
+    scale: 0.995;
+  }
+  .step-row:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.75);
+    outline-offset: -2px;
+  }
+  .step-row.current {
+    background: hsl(var(--accent) / 0.06);
+  }
+  .step-row.current::before {
+    transform: scaleY(1);
+  }
+  .step-number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.05rem;
+    border-radius: var(--ds-radius-sm);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.45);
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      color var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease;
+  }
+  .step-row.current .step-number {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--border-strong));
+    background: hsl(var(--foreground) / 0.08);
+  }
+  .step-content {
+    min-width: 0;
+    flex: 1;
+  }
+  .step-text {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: hsl(var(--muted-foreground));
+    transition: color var(--ds-duration-fast) ease;
+  }
+  .step-row.current .step-text {
+    color: hsl(var(--foreground));
+    font-weight: 450;
+  }
+  .step-active {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+  .step-active-label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
 </style>

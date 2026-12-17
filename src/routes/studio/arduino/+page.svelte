@@ -24,5 +24,12 @@
   .slot-wrapper {
     height: 100%;
     width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .slot-wrapper > :global(*) {
+    min-height: 0;
+    flex: 1;
   }
 </style>

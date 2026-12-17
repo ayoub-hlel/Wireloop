@@ -1,10 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { onMount } from "svelte";
-  import { Button } from "$lib/components/ui/button/index.js";
-  import * as Card from "$lib/components/ui/card/index.js";
-  import { Input } from "$lib/components/ui/input/index.js";
-  import { Label } from "$lib/components/ui/label/index.js";
+  import AuthShell from "$lib/components/auth/AuthShell.svelte";
   import { authClient } from "$lib/client/auth-client";
 
   let username = $state("");
@@ -119,102 +116,139 @@
   <title>Wireloop — Set Up Profile</title>
 </svelte:head>
 
-<div class="min-h-screen flex items-center justify-center px-4 bg-background">
-  <Card.Root class="w-full max-w-sm">
-    <Card.Header>
-      {#if loading}
-        <Card.Title class="text-center">Loading...</Card.Title>
-      {:else if !emailVerified}
-        <Card.Title class="text-center">Verify Your Email</Card.Title>
-        <Card.Description class="text-center">Check your email to continue</Card.Description>
-      {:else if done}
-        <Card.Title class="text-center">You're all set!</Card.Title>
-        <Card.Description class="text-center">Your profile is ready. Start building.</Card.Description>
-      {:else}
-        <Card.Title class="text-center">Set Up Your Profile</Card.Title>
-        <Card.Description class="text-center">Add a profile picture and bio to personalize your account.</Card.Description>
-      {/if}
-    </Card.Header>
-    <Card.Content>
-      {#if error}
-        <div class="mb-4 p-3 rounded-md text-sm bg-destructive/10 border border-destructive/30 text-destructive">
-          {error}
-        </div>
-      {/if}
+<AuthShell
+  eyebrow={loading ? "ACCOUNT SETUP" : !emailVerified ? "STEP 1 OF 2" : done ? "COMPLETE" : "STEP 2 OF 2"}
+  title={loading ? "Loading..." : !emailVerified ? "Verify Your Email" : done ? "You're all set!" : "Set Up Your Profile"}
+  description={loading ? "" : !emailVerified ? "Check your email to continue" : done ? "Your profile is ready. Start building." : "Add a profile picture and bio to personalize your account."}
+>
+  {#if error}
+    <div class="wl-alert wl-alert-danger" role="alert">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="onb-alert-icon shrink-0">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{error}</span>
+    </div>
+  {/if}
 
-      {#if loading}
-        <div class="flex justify-center py-8">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      {:else if !emailVerified}
-        <div class="flex flex-col gap-4 text-center">
-          <div class="flex justify-center">
-            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-              <svg class="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+  {#if loading}
+    <div class="flex justify-center py-8" role="status" aria-label="Loading">
+      <div class="onb-spinner"></div>
+    </div>
+  {:else if !emailVerified}
+    <div class="flex flex-col items-center gap-4 py-2 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card/50 text-foreground">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <p class="wl-subtitle">
+        We sent a verification email to <strong class="font-medium text-foreground">{userEmail}</strong>.
+        Click the link in the email to verify your account.
+      </p>
+      {#if resendSent}
+        <p class="wl-caption text-accent">A new verification email has been sent.</p>
+      {/if}
+      <button
+        type="button"
+        class="wl-btn wl-btn-ghost wl-btn-block mt-1"
+        onclick={handleResend}
+        disabled={resendCooldown > 0 || resendLoading}
+      >
+        {resendLoading ? "Sending..." : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification email"}
+      </button>
+    </div>
+  {:else if done}
+    <div class="flex flex-col items-center gap-4 py-2 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card/50 text-foreground">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <p class="wl-subtitle">Your account is ready. Start building.</p>
+      <button type="button" class="wl-btn wl-btn-primary wl-btn-lg wl-btn-block" onclick={goToProjects}>
+        Get Started
+      </button>
+    </div>
+  {:else}
+    <form onsubmit={(e) => { e.preventDefault(); completeProfile(); }} class="flex flex-col gap-3">
+      <div class="flex flex-col items-center gap-2.5">
+        <label for="avatar-upload" class="avatar-pick cursor-pointer" aria-label="Upload profile picture">
+          <span class="wl-avatar avatar-preview">
+            {#if avatarPreview}
+              <img src={avatarPreview} alt="Avatar" />
+            {:else}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-            </div>
-          </div>
-          <p class="text-sm text-muted-foreground">
-            We sent a verification email to <strong>{userEmail}</strong>.
-            Click the link in the email to verify your account.
-          </p>
-          {#if resendSent}
-            <p class="text-xs text-primary">A new verification email has been sent.</p>
-          {/if}
-          <Button
-            variant="outline"
-            class="w-full"
-            onclick={handleResend}
-            disabled={resendCooldown > 0 || resendLoading}
-          >
-            {resendLoading ? "Sending..." : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend verification email"}
-          </Button>
-        </div>
-      {:else if done}
-        <div class="flex flex-col gap-4">
-          <p class="text-sm text-muted-foreground text-center">Your account is ready. Start building.</p>
-          <Button class="w-full" onclick={goToProjects}>Get Started</Button>
-        </div>
-      {:else}
-        <form onsubmit={(e) => { e.preventDefault(); completeProfile(); }} class="flex flex-col gap-4">
-          <div class="flex flex-col items-center gap-3">
-            <label for="avatar-upload" class="cursor-pointer">
-              <div class="w-20 h-20 rounded-full bg-muted flex items-center justify-center overflow-hidden border-2 border-border hover:border-primary transition-colors">
-                {#if avatarPreview}
-                  <img src={avatarPreview} alt="Avatar" class="w-full h-full object-cover" />
-                {:else}
-                  <svg class="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                {/if}
-              </div>
-            </label>
-            <input id="avatar-upload" type="file" accept="image/*" class="hidden" onchange={handleAvatarChange} />
-            <span class="text-xs text-muted-foreground">Click to add profile picture (optional)</span>
-          </div>
+            {/if}
+          </span>
+        </label>
+        <input id="avatar-upload" type="file" accept="image/*" class="hidden" onchange={handleAvatarChange} />
+        <label for="avatar-upload" class="wl-btn wl-btn-ghost wl-btn-sm cursor-pointer">
+          {avatarPreview ? "Change photo" : "Add photo"}
+        </label>
+        <span class="wl-help">Click to add profile picture (optional)</span>
+      </div>
 
-          <div class="grid gap-2">
-            <Label for="onboarding-email">Email</Label>
-            <Input id="onboarding-email" type="email" value={userEmail} disabled class="bg-muted" />
-          </div>
+      <div class="wl-field">
+        <label for="onboarding-email" class="wl-label">Email</label>
+        <input id="onboarding-email" type="email" value={userEmail} disabled class="wl-input" />
+      </div>
 
-          <div class="grid gap-2">
-            <Label for="onboarding-username">Username</Label>
-            <Input id="onboarding-username" type="text" bind:value={username} placeholder="Choose a username" required />
-          </div>
+      <div class="wl-field">
+        <label for="onboarding-username" class="wl-label">Username</label>
+        <input id="onboarding-username" name="username" type="text" bind:value={username} placeholder="Choose a username" required class="wl-input" />
+        <p class="wl-help">2–30 characters. Letters, numbers, hyphens and underscores.</p>
+      </div>
 
-          <div class="grid gap-2">
-            <Label for="onboarding-bio">Bio</Label>
-            <textarea id="onboarding-bio" placeholder="Tell us about yourself..." bind:value={bio} rows={3} class="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"></textarea>
-          </div>
+      <div class="wl-field">
+        <label for="onboarding-bio" class="wl-label">Bio</label>
+        <textarea id="onboarding-bio" name="bio" placeholder="Tell us about yourself..." bind:value={bio} rows={3} class="wl-textarea" maxlength={500}></textarea>
+      </div>
 
-          <Button type="submit" class="w-full" disabled={!canSubmit}>
-            {submitting ? "Saving..." : "Complete Setup"}
-          </Button>
-          <Button variant="ghost" class="w-full" onclick={completeProfile} disabled={!canSubmit}>Skip for now</Button>
-        </form>
-      {/if}
-    </Card.Content>
-  </Card.Root>
-</div>
+      <button type="submit" class="wl-btn wl-btn-primary wl-btn-lg wl-btn-block mt-1" disabled={!canSubmit}>
+        {submitting ? "Saving..." : "Complete Setup"}
+      </button>
+      <button type="button" class="wl-btn wl-btn-ghost wl-btn-block" onclick={completeProfile} disabled={!canSubmit}>
+        Skip for now
+      </button>
+    </form>
+  {/if}
+</AuthShell>
+
+<style>
+  .onb-alert-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+  }
+  .onb-spinner {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 2px solid hsl(var(--border));
+    border-top-color: hsl(var(--foreground));
+    animation: wl-spin var(--ds-duration-slow) linear infinite;
+  }
+  .avatar-pick {
+    display: inline-block;
+  }
+  .avatar-preview {
+    width: 4rem;
+    height: 4rem;
+    transition:
+      border-color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease;
+  }
+  .avatar-preview svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .avatar-pick:hover .avatar-preview {
+    border-color: hsl(var(--border-strong));
+    background: hsl(var(--foreground) / 0.07);
+  }
+</style>

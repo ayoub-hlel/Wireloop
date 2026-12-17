@@ -75,19 +75,17 @@
   <Dialog.Root open={open} onOpenChange={(value) => { open = value; if (!value) search = ""; }}>
     <Dialog.Trigger class="mobile-org-trigger" aria-label="Switch workspace">
       <span class="mobile-org-title">{currentOrg ? currentOrg.name : 'Personal'}</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </Dialog.Trigger>
-    <Dialog.Portal>
-      <Dialog.Overlay />
-      <Dialog.Content class="mobile-org-sheet">
+    <Dialog.Content class="mobile-org-sheet">
         <Dialog.Header>
-          <Dialog.Title>Switch workspace</Dialog.Title>
-          <Dialog.Description>Choose where your projects live.</Dialog.Description>
+          <Dialog.Title class="text-title font-medium">Switch workspace</Dialog.Title>
+          <Dialog.Description class="wl-caption">Choose where your projects live.</Dialog.Description>
         </Dialog.Header>
         <div class="mobile-org-list">
           <button class="mobile-org-item" class:selected={selectedOrgId === null} onclick={() => selectOrg(null)}>
             <span class="mobile-org-item-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </span>
             <span>Personal</span>
             {#if selectedOrgId === null}<span class="mobile-org-check">✓</span>{/if}
@@ -110,8 +108,7 @@
             <span>Organization settings</span>
           </button>
         {/if}
-      </Dialog.Content>
-    </Dialog.Portal>
+    </Dialog.Content>
   </Dialog.Root>
 {:else}
 
@@ -124,7 +121,7 @@
       {/if}
     </Tooltip.Root>
 
-  <Popover.Content class="w-[220px] p-0">
+  <Popover.Content class="w-[232px] p-0 org-popover">
     <Command.Root>
       <Command.Input bind:value={search} placeholder="Search organizations..." />
       <Command.List>
@@ -137,7 +134,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Personal</span>
             {#if selectedOrgId === null}
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto"><path d="M20 6 9 17l-5-5"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto org-check"><path d="M20 6 9 17l-5-5"/></svg>
             {/if}
           </Command.Item>
         </Command.Group>
@@ -148,12 +145,12 @@
               onSelect={() => selectOrg(org.id)}
               class={`org-item cursor-pointer ${selectedOrgId === org.id ? "selected-org" : ""}`}
             >
-              <span class="flex size-5 items-center justify-center rounded-xs bg-muted text-[10px] font-semibold mr-2">
+              <span class="org-item-icon">
                 {getInitials(org.name)}
               </span>
               <span class="truncate">{org.name}</span>
               {#if selectedOrgId === org.id}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-auto org-check"><path d="M20 6 9 17l-5-5"/></svg>
               {/if}
             </Command.Item>
           {/each}
@@ -191,7 +188,37 @@
   .org-row {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
+  }
+
+  :global(.org-popover) {
+    background: hsl(var(--popover) / 0.9);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-2xl);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow:
+      0 1px 0 hsl(var(--background) / 0.35) inset,
+      0 18px 48px hsl(0 0% 0% / 0.16);
+    overflow: hidden;
+  }
+
+  :global(.org-popover [data-slot="command-input"]) {
+    background: transparent;
+  }
+
+  :global(.org-popover [data-slot="command-item"]) {
+    border-radius: var(--ds-radius-md);
+    padding: 0.45rem 0.5rem;
+    font-size: 13px;
+  }
+
+  :global(.org-popover [data-slot="command-group"] [cmdk-group-heading]) {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
   }
 
   :global(.org-trigger) {
@@ -200,16 +227,22 @@
     gap: 0.5rem;
     flex: 1;
     width: 100%;
+    min-width: 0;
     height: var(--sb-item);
-    padding: 0 var(--sb-pad);
-    border: none;
-    border-radius: 0.375rem;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
     background: transparent;
-    color: hsl(var(--sidebar-foreground));
+    color: hsl(var(--foreground) / 0.9);
     cursor: pointer;
-    font-size: 0.8125rem;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     text-align: left;
-    line-height: 1.25rem;
+    transition:
+      background var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease;
   }
 
   :global(.org-row.collapsed .org-trigger) {
@@ -219,39 +252,59 @@
   }
 
   :global(.org-trigger:hover) {
-    background-color: hsl(var(--sidebar-accent));
+    background-color: hsl(var(--foreground) / 0.05);
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground));
   }
 
   :global(.org-trigger:focus-visible) {
-    background-color: hsl(var(--sidebar-accent));
     outline: 2px solid hsl(var(--ring));
     outline-offset: -1px;
   }
 
   :global(.org-item) {
     cursor: pointer;
-    transition: background-color 120ms;
+    border-radius: 8px;
+    transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease;
   }
 
   .org-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--sb-icon);
-    height: var(--sb-icon);
-    border-radius: var(--ds-radius-xs);
-    background-color: hsl(var(--muted));
-    font-size: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--foreground) / 0.06);
+    font-size: 9.5px;
     font-weight: 600;
+    letter-spacing: 0.02em;
     flex-shrink: 0;
     color: hsl(var(--foreground));
   }
 
   .org-icon-svg {
-    width: var(--sb-icon);
-    height: var(--sb-icon);
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
-    color: hsl(var(--sidebar-foreground) / 0.6);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .org-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--foreground) / 0.06);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
   }
 
   .org-name {
@@ -260,25 +313,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: opacity 150ms;
+    transition: opacity var(--ds-duration-fast) ease;
   }
 
   .org-row.collapsed {
-    /* icon becomes the exact center of the rail: item = --sb-item, no padding */
     justify-content: center;
   }
+
   .org-row.collapsed .org-name {
     display: none;
   }
 
   .org-chevron {
-    width: var(--sb-icon);
-    height: var(--sb-icon);
-    flex-shrink: 1;
-    min-width: 0;
-    opacity: 0.5;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    opacity: 0.45;
     margin-left: auto;
-    transition: opacity 150ms;
+    transition: opacity var(--ds-duration-fast) ease;
   }
 
   .org-row.collapsed .org-chevron {
@@ -289,20 +341,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
-    border: none;
-    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
     background: transparent;
-    color: hsl(var(--sidebar-foreground) / 0.6);
+    color: hsl(var(--muted-foreground));
     cursor: pointer;
-    transition: color 150ms, background-color 150ms;
+    transition:
+      color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease;
   }
 
   .org-settings-btn:hover {
-    color: hsl(var(--sidebar-foreground));
-    background-color: hsl(var(--sidebar-accent));
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--foreground) / 0.05);
+    border-color: hsl(var(--border));
   }
 
   .org-settings-btn:focus-visible {
@@ -314,14 +370,34 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     width: 100%;
     min-width: 0;
-    min-height: 2.5rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: hsl(var(--card) / 0.4);
     color: hsl(var(--foreground));
     cursor: pointer;
+    transition:
+      background var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease;
+  }
+
+  :global(.mobile-org-trigger:hover) {
+    background: hsl(var(--card) / 0.62);
+    border-color: hsl(var(--border-strong));
+  }
+
+  :global(.mobile-org-trigger:focus-visible) {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  :global(.mobile-org-trigger svg) {
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
   }
 
   .mobile-org-title {
@@ -329,9 +405,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 1.125rem;
-    font-weight: 750;
-    letter-spacing: -0.025em;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
 
   :global(.mobile-org-sheet) {
@@ -341,47 +417,56 @@
     left: 0;
     width: 100%;
     max-width: none;
+    max-height: 85dvh;
+    overflow-y: auto;
     transform: none;
     translate: none;
-    border: 1px solid hsl(var(--border-strong));
+    border: 1px solid hsl(var(--border));
     border-bottom: 0;
-    border-radius: 1.25rem 1.25rem 0 0;
-    background: hsl(var(--card));
-    box-shadow: var(--shadow-elevated);
+    border-radius: 24px 24px 0 0;
+    background: hsl(var(--card) / 0.96);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    box-shadow: 0 -16px 48px hsl(0 0% 0% / 0.18);
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-org-list {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
-    margin-top: 1rem;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
   }
 
   .mobile-org-item,
   .mobile-org-create {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
     width: 100%;
     min-height: 3rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.5rem 0.625rem;
     border: 1px solid transparent;
-    border-radius: 0.625rem;
+    border-radius: 12px;
     background: transparent;
     color: hsl(var(--foreground));
+    font-size: 13.5px;
     text-align: left;
     cursor: pointer;
+    transition:
+      background var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease;
   }
 
   .mobile-org-item:hover,
   .mobile-org-item:focus-visible {
     border-color: hsl(var(--border));
-    background: hsl(var(--secondary));
+    background: hsl(var(--foreground) / 0.05);
   }
 
   .mobile-org-item.selected {
-    border-color: hsl(var(--accent));
-    background: hsl(var(--accent) / 0.12);
+    border-color: hsl(var(--accent) / 0.35);
+    background: hsl(var(--accent) / 0.08);
   }
 
   .mobile-org-item-icon {
@@ -391,11 +476,13 @@
     flex: 0 0 2rem;
     width: 2rem;
     height: 2rem;
-    border-radius: 0.5rem;
-    background: hsl(var(--secondary));
+    border-radius: 9px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--foreground) / 0.06);
     color: hsl(var(--foreground));
-    font-size: 0.7rem;
-    font-weight: 750;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
   .mobile-org-name {
@@ -403,25 +490,44 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 500;
   }
 
   .mobile-org-check {
     margin-left: auto;
     color: hsl(var(--accent));
-    font-weight: 800;
+    font-weight: 600;
   }
 
   .mobile-org-create {
-    margin-top: 1rem;
+    margin-top: 0.5rem;
     border-color: hsl(var(--border));
-    background: hsl(var(--secondary));
-    color: hsl(var(--accent));
-    font-weight: 650;
+    background: hsl(var(--card) / 0.4);
+    font-weight: 500;
+  }
+
+  .mobile-org-create + .mobile-org-create {
+    margin-top: 0.375rem;
+  }
+
+  .mobile-org-create:hover,
+  .mobile-org-create:focus-visible {
+    background: hsl(var(--foreground) / 0.05);
+    border-color: hsl(var(--border-strong));
+  }
+
+  .mobile-org-create svg {
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
   }
 
   :global(.selected-org) {
-    background-color: hsl(var(--accent));
-    color: hsl(var(--accent-foreground));
+    background-color: hsl(var(--accent) / 0.08);
+    color: hsl(var(--foreground));
+  }
+
+  :global(.org-check) {
+    color: hsl(var(--accent));
   }
 
   .org-create-btn {
@@ -429,25 +535,26 @@
     align-items: center;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.5rem 0.75rem;
-    margin-top: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    margin-top: 0;
     border: none;
     border-top: 1px solid hsl(var(--border));
-    border-radius: 0;
+    border-radius: 0 0 10px 10px;
     background: transparent;
-    color: hsl(var(--accent));
-    font-size: 0.8125rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: color 150ms;
+    transition: color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
   }
 
   .org-create-btn:hover {
-    color: hsl(var(--accent) / 0.8);
+    color: hsl(var(--foreground));
+    background: hsl(var(--foreground) / 0.04);
   }
 
   .org-create-btn:focus-visible {
     outline: 2px solid hsl(var(--ring));
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
 </style>

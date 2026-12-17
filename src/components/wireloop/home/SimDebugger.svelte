@@ -51,19 +51,23 @@
 </script>
 
 <div class="debugger" class:open={variables.length > 0} id="debugger">
+  <div class="debugger-head">
+    <span class="debugger-dot" aria-hidden="true"></span>
+    <span class="debugger-title">Variables</span>
+  </div>
   <ul>
     {#each variables as variable (variable.name)}
       {#if ['Number', 'Boolean'].includes(variable.type)}
-        <li>{variable.name} = {variable.value}</li>
+        <li><span class="var-name">{variable.name}</span><span class="var-eq">=</span><span class="var-value">{variable.value}</span></li>
       {/if}
       {#if ['String'].includes(variable.type)}
-        <li>{variable.name} = "{variable.value}"</li>
+        <li><span class="var-name">{variable.name}</span><span class="var-eq">=</span><span class="var-value">"{variable.value}"</span></li>
       {/if}
       {#if ['List Number', 'List String', 'List Boolean'].includes(variable.type)}
         <li>
-          {variable.name}
-          =
-          {mapArrayValues(variable.value as unknown[], variable.type)}
+          <span class="var-name">{variable.name}</span>
+          <span class="var-eq">=</span>
+          <span class="var-value">{mapArrayValues(variable.value as unknown[], variable.type)}</span>
         </li>
       {/if}
       {#if 'Colour' === variable.type}
@@ -85,11 +89,12 @@
               <span
                 class="color-item"
                 style="border: solid {rgbToHex(color)} 4px;"
+                title={rgbToHex(color)}
               >
                 {i + 1}
               </span>
             {:else}
-              <span class="color-item" style="border: dotted gray 4px;">
+              <span class="color-item color-item-empty">
                 {i + 1}
               </span>
             {/if}
@@ -103,38 +108,93 @@
 <style>
   .debugger {
     box-sizing: border-box;
-    position: absolute;
-    right: 0;
-    top: 0;
-    max-width: 300px;
-    transform: translateX(300%);
-    border: solid hsl(var(--border)) 1px;
-    border-bottom: none;
-    background-color: hsl(var(--card));
-    transition: 1s ease-in-out transform;
+    position: relative;
+    width: max-content;
+    max-width: min(280px, 58vw);
+    max-height: 11rem;
+    overflow-y: auto;
+    border-radius: var(--ds-radius-lg);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.86);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
+    box-shadow: var(--shadow-elevated);
+    opacity: 0;
+    transform: translateX(-12px);
+    pointer-events: none;
+    transition:
+      opacity var(--ds-duration-fast) ease,
+      transform var(--ds-duration-fast) var(--ds-ease-out);
   }
   .debugger.open {
-    transform: translateX(0);
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .debugger-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.65rem;
+    border-bottom: 1px solid hsl(var(--border));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  .debugger-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: hsl(var(--accent));
   }
   ul {
     list-style-type: none;
     padding: 0;
-    margin-top: 0px;
-    margin-bottom: 0px;
+    margin: 0;
   }
   ul li {
-    border-bottom: solid gray 1px;
-    padding: 10px;
-    overflow-wrap: break-word;
+    padding: 0.45rem 0.65rem;
+    border-bottom: 1px solid hsl(var(--border));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: hsl(var(--foreground));
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+  ul li:last-child {
+    border-bottom: none;
+  }
+  .var-name {
+    color: hsl(var(--muted-foreground));
+  }
+  .var-eq {
+    color: hsl(var(--text-subtle));
+  }
+  .var-value {
+    color: hsl(var(--foreground));
   }
   .color {
-    background-color: #fff;
+    background-color: transparent;
+    padding-bottom: 1px;
   }
   .color-item {
-    padding: 5px;
-    margin-left: 5px;
-    display: inline-block;
-    margin-top: 5px;
+    padding: 0.15rem 0.3rem;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.625rem;
+    border-radius: var(--ds-radius-xs);
+    color: hsl(var(--foreground));
+    background: hsl(var(--background) / 0.6);
+  }
+  .color-item-empty {
+    border: 1px dotted hsl(var(--border-strong));
   }
   .color-list-name-equal {
     display: inline-block;

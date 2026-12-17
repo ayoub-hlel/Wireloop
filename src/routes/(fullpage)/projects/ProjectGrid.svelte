@@ -32,12 +32,13 @@
 
 {#if projects.length > 0}
   <div class="project-grid">
-    {#each projects as project (project.id)}
+    {#each projects as project, i (project.id)}
       <ProjectCard
         {project}
         starred={starredIds.includes(project.id)}
         {trashed}
         {context}
+        index={i}
         {onOpen}
         {onStar}
         {onFork}
@@ -47,15 +48,18 @@
     {/each}
   </div>
 {:else}
-  <div class="empty-state">{emptyText}</div>
+  <div class="empty-state wl-panel">
+    <p class="wl-title">{emptyText}</p>
+  </div>
 {/if}
 
 <style>
   .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--project-card-width), 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--project-card-width), 100%), var(--project-card-width)));
     gap: clamp(1rem, 2vw, 1.5rem);
     justify-content: start;
+    align-items: stretch;
   }
 
   @media (max-width: 768px) {
@@ -69,7 +73,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem 1rem;
+    max-width: 420px;
+    margin: 2rem auto;
+    padding: 2.5rem 1.5rem;
     color: hsl(var(--muted-foreground));
     text-align: center;
   }

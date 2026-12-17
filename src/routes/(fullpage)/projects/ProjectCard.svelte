@@ -10,6 +10,7 @@
     starred?: boolean;
     trashed?: boolean;
     context?: DashboardFilter;
+    index?: number;
     onOpen?: (id: string) => void;
     onStar?: (id: string) => void;
     onFork?: (id: string) => void;
@@ -22,6 +23,7 @@
     starred = false,
     trashed = false,
     context = 'projects',
+    index = 0,
     onOpen = () => {},
     onStar = () => {},
     onFork = () => {},
@@ -32,8 +34,6 @@
   let showProvenance = $derived(context === 'community' || context === 'starred');
   let showForkOrigin = $derived(project.isForked && project.originalName);
   let showCreator = $derived(showProvenance && project.creatorName);
-  // ponytail: deterministic gradient from board type so each card looks distinct.
-  let fallbackHue = $derived(project.boardType === 'mega' ? 200 : project.boardType === 'nano' ? 280 : 140);
 
   function timeAgo(d: Date | string | null): string {
     if (!d) return '';
@@ -54,33 +54,87 @@
     return `${Math.floor(months / 12)}y ago`;
   }
 
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onOpen(project.id);
+    }
+  }
+
   let thumbnailSrc = $derived(project.thumbnailUrl ?? '');
 </script>
 
 <div
-  class="project-card"
+  class="project-card wl-card wl-card-interactive"
+  style={`--card-index: ${Math.min(index, 8)}`}
   role="button"
   tabindex="0"
   aria-label={`Open ${project.name}`}
   onclick={() => onOpen(project.id)}
-  onkeydown={(e) => e.key === 'Enter' && onOpen(project.id)}
+  onkeydown={handleKeydown}
 >
   <!-- Thumbnail -->
-  {#if thumbnailSrc}
-    <img src={thumbnailSrc} alt={project.name} class="card-thumbnail" loading="lazy" decoding="async" />
-  {:else}
-    <div class="card-thumbnail card-thumbnail-fallback" style="background: linear-gradient(135deg, hsl({fallbackHue} 30% 88%), hsl({fallbackHue} 25% 78%))">
-      <span style="color: hsl({fallbackHue} 40% 40%)">{project.boardType?.toUpperCase() ?? project.name[0]?.toUpperCase() ?? 'P'}</span>
+  <div class="card-media">
+    {#if thumbnailSrc}
+      <img src={thumbnailSrc} alt={project.name} class="card-thumbnail" loading="lazy" decoding="async" />
+    {:else}
+      <div class="card-thumbnail card-thumbnail-fallback" aria-hidden="true">
+        <span class="fallback-grid" aria-hidden="true"></span>
+      </div>
+    {/if}
+
+    <!-- Actions: glass group over the thumbnail -->
+    <div class="card-actions" aria-label="Project actions">
+      {#if trashed}
+        <button
+          type="button"
+          class="card-action-btn"
+          title="Restore project"
+          aria-label="Restore project"
+          onclick={(e) => { e.stopPropagation(); onRestore(project.id); }}
+        >
+          <Undo2 size={15} />
+        </button>
+      {:else}
+        <button
+          type="button"
+          class="card-action-btn"
+          class:active={starred}
+          title={starred ? 'Unstar project' : 'Star project'}
+          aria-label={starred ? 'Unstar project' : 'Star project'}
+          aria-pressed={starred}
+          onclick={(e) => { e.stopPropagation(); onStar(project.id); }}
+        >
+          <Star size={15} fill={starred ? 'currentColor' : 'none'} />
+        </button>
+        <button
+          type="button"
+          class="card-action-btn"
+          title="Fork project"
+          aria-label="Fork project"
+          onclick={(e) => { e.stopPropagation(); onFork(project.id); }}
+        >
+          <GitFork size={15} />
+        </button>
+        <button
+          type="button"
+          class="card-action-btn card-action-danger"
+          title="Delete project"
+          aria-label="Delete project"
+          onclick={(e) => { e.stopPropagation(); onTrash(project.id); }}
+        >
+          <Trash2 size={15} />
+        </button>
+      {/if}
     </div>
-  {/if}
+  </div>
 
   <!-- Info -->
   <div class="card-info">
     <div class="card-top-row">
       <h3 class="card-name" title={project.name}>{project.name}</h3>
-      {#if showForkOrigin}
-        <span class="card-badge">Forked</span>
-      {:else if project.isForked}
+      {#if project.isForked}
         <span class="card-badge">Forked</span>
       {/if}
     </div>
@@ -93,49 +147,12 @@
         <span>By <strong>{project.creatorName}</strong></span>
       </p>
     {/if}
-    <p class="card-meta">
+    <div class="card-meta-row">
       {#if project.boardType}
-        <span class="card-board">{project.boardType}</span>
-        <span class="card-dot">·</span>
+        <span class="card-board-chip">{project.boardType}</span>
       {/if}
-      <span>Edited {timeAgo(project.updatedAt)}</span>
-    </p>
-  </div>
-
-  <!-- Actions -->
-  <div class="card-actions">
-    {#if trashed}
-      <button
-        class="card-action-btn"
-        title="Restore project"
-        onclick={(e) => { e.stopPropagation(); onRestore(project.id); }}
-      >
-        <Undo2 size={15} />
-      </button>
-    {:else}
-      <button
-        class="card-action-btn"
-        class:active={starred}
-        title={starred ? 'Unstar project' : 'Star project'}
-        onclick={(e) => { e.stopPropagation(); onStar(project.id); }}
-      >
-        <Star size={15} fill={starred ? 'currentColor' : 'none'} />
-      </button>
-      <button
-        class="card-action-btn"
-        title="Fork project"
-        onclick={(e) => { e.stopPropagation(); onFork(project.id); }}
-      >
-        <GitFork size={15} />
-      </button>
-      <button
-        class="card-action-btn card-action-danger"
-        title="Delete project"
-        onclick={(e) => { e.stopPropagation(); onTrash(project.id); }}
-      >
-        <Trash2 size={15} />
-      </button>
-    {/if}
+      <span class="card-edited">Edited {timeAgo(project.updatedAt)}</span>
+    </div>
   </div>
 </div>
 
@@ -144,20 +161,23 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: var(--project-card-width);
-    height: var(--project-card-height);
-    border-radius: var(--ds-radius-lg);
+    height: 100%;
+    border-radius: var(--ds-radius-xl);
     overflow: hidden;
-    background-color: hsl(var(--card));
-    border: var(--ds-border-width) solid hsl(var(--border));
     cursor: pointer;
-    justify-self: center;
-    transition: border-color 150ms, box-shadow 150ms;
+    animation: card-in 460ms var(--ds-ease-out) backwards;
+    animation-delay: calc(var(--card-index, 0) * 35ms);
   }
 
-  .project-card:hover {
-    border-color: hsl(var(--border-strong));
-    box-shadow: var(--shadow-card);
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .project-card:focus-visible {
@@ -166,118 +186,117 @@
   }
 
   /* Thumbnail */
-  .card-thumbnail {
+  .card-media {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: hsl(var(--bg-surface));
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .card-thumbnail {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
-    background-color: hsl(var(--muted));
+    background-color: hsl(var(--bg-surface));
   }
 
   .card-thumbnail-fallback {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: hsl(var(--muted));
+    background-color: hsl(var(--bg-surface));
+    background-image:
+      linear-gradient(hsl(var(--foreground) / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--foreground) / 0.055) 1px, transparent 1px),
+      radial-gradient(90% 80% at 50% 0%, hsl(var(--accent) / 0.09), transparent 70%);
+    background-size: 22px 22px, 22px 22px, 100% 100%;
   }
 
-  .card-thumbnail-fallback span {
-    font-size: 2rem;
-    font-weight: 600;
-    color: hsl(var(--muted-foreground));
-    letter-spacing: -0.02em;
+  .fallback-grid {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 55%, hsl(var(--background) / 0.35));
+    pointer-events: none;
   }
 
-  /* Info */
-  .card-info {
-    padding: var(--ds-space-3) calc(var(--ds-space-3) + 2px) var(--ds-space-2);
-    flex: 1;
-  }
-
-  .card-top-row {
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-2);
-    margin-bottom: var(--ds-space-1);
-  }
-
-  .card-name {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: hsl(var(--foreground));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    letter-spacing: var(--ds-tracking-snug);
-  }
-
-  .card-badge {
-    font-size: 0.625rem;
-    font-weight: 600;
+  .fallback-label {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: var(--ds-tracking-badge);
     color: hsl(var(--muted-foreground));
-    background-color: hsl(var(--secondary));
-    padding: 0.125rem 0.375rem;
-    border-radius: var(--ds-radius-xs);
-    flex-shrink: 0;
-  }
-
-  .card-meta {
-    margin: 0;
-    font-size: var(--ds-text-micro);
-    color: hsl(var(--muted-foreground));
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-2);
-  }
-
-  .card-board {
-    font-weight: 500;
-  }
-
-  .card-dot {
-    color: hsl(var(--muted-foreground) / 0.5);
-  }
-
-  .card-provenance {
-    font-size: 0.75rem;
-    color: hsl(var(--muted-foreground));
-    margin: 0;
-  }
-
-  .card-provenance strong {
-    font-weight: 500;
-    color: hsl(var(--foreground));
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   /* Actions */
   .card-actions {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
     display: flex;
     align-items: center;
-    gap: 0;
-    padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2);
-    border-top: var(--ds-border-width) solid hsl(var(--border));
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 4px 14px hsl(0 0% 0% / 0.08);
+    opacity: 0;
+    transform: translateY(-2px);
+    transition:
+      opacity var(--ds-duration-fast) ease,
+      transform var(--ds-duration-fast) ease;
+  }
+
+  .project-card:hover .card-actions,
+  .project-card:focus-within .card-actions {
+    opacity: 1;
+    transform: none;
   }
 
   .card-action-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: var(--ds-radius-sm);
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
     background: transparent;
-    color: hsl(var(--muted-foreground) / 0.6);
+    color: hsl(var(--muted-foreground));
     cursor: pointer;
-    transition: background 150ms, color 150ms;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
   }
 
   .card-action-btn:hover {
-    background-color: hsl(var(--secondary));
+    background-color: hsl(var(--foreground) / 0.08);
     color: hsl(var(--foreground));
+  }
+
+  .card-action-btn:active {
+    scale: 0.94;
+  }
+
+  .card-action-btn:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
   }
 
   .card-action-btn.active {
@@ -286,5 +305,116 @@
 
   .card-action-danger:hover {
     color: hsl(var(--destructive));
+    background-color: hsl(var(--destructive) / 0.1);
+  }
+
+  /* Touch devices: keep actions visible, no hover needed */
+  @media (hover: none) {
+    .card-actions {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Info */
+  .card-info {
+    padding: 0.875rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-width: 0;
+  }
+
+  .card-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: hsl(var(--foreground));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  .card-badge {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--ds-tracking-badge);
+    color: hsl(var(--muted-foreground));
+    background-color: hsl(var(--foreground) / 0.05);
+    border: 1px solid hsl(var(--border));
+    padding: 0.125rem 0.4rem;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .card-meta {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+  }
+
+  .card-provenance {
+    font-size: 12px;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .card-provenance strong {
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.125rem;
+  }
+
+  .card-board-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: hsl(var(--foreground) / 0.035);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .card-edited {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    color: hsl(var(--muted-foreground));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card {
+      animation: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .card-media {
+      aspect-ratio: 16 / 7;
+      max-height: 150px;
+    }
   }
 </style>

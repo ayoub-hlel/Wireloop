@@ -127,114 +127,146 @@
 </script>
 
 <Dialog.Root bind:open>
-  <Dialog.Portal>
-    <Dialog.Overlay />
-    <Dialog.Content class="sm:max-w-md">
-      <Dialog.Header>
-        <Dialog.Title>Create organization</Dialog.Title>
-        <Dialog.Description>
-          Create an organization to collaborate with your team.
-        </Dialog.Description>
-      </Dialog.Header>
+  <Dialog.Content class="org-dialog">
+    <Dialog.Header class="dialog-head">
+      <span class="wl-eyebrow">Workspace</span>
+      <Dialog.Title class="wl-title">Create organization</Dialog.Title>
+      <Dialog.Description class="wl-caption">
+        Create an organization to collaborate with your team.
+      </Dialog.Description>
+    </Dialog.Header>
 
-      {#if error}
-        <div class="mb-4 p-3 rounded-md text-sm bg-destructive/10 border border-destructive/30 text-destructive">
-          {error}
-        </div>
-      {/if}
+    {#if error}
+      <div class="wl-alert wl-alert-danger" role="alert">
+        {error}
+      </div>
+    {/if}
 
-      <form onsubmit={(e) => { e.preventDefault(); handleCreate(); }} class="flex flex-col gap-4">
-        <div class="grid gap-1.5">
-          <Label for="org-name">Name *</Label>
-          <Input id="org-name" bind:value={name} placeholder="Acme Robotics" required />
-        </div>
+    <form onsubmit={(e) => { e.preventDefault(); handleCreate(); }} class="dialog-form">
+      <div class="wl-field">
+        <Label for="org-name" class="wl-label">Name *</Label>
+        <Input id="org-name" bind:value={name} placeholder="Acme Robotics" required />
+      </div>
 
-        <div class="grid gap-1.5">
-          <Label for="org-description">Description</Label>
-          <textarea
-            id="org-description"
-            bind:value={description}
-            placeholder="What's this organization about?"
-            rows={2}
-            class="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          ></textarea>
-        </div>
+      <div class="wl-field">
+        <Label for="org-description" class="wl-label">Description</Label>
+        <textarea
+          id="org-description"
+          bind:value={description}
+          placeholder="What's this organization about?"
+          rows={2}
+          class="wl-textarea org-description"
+        ></textarea>
+      </div>
 
-        <div class="grid gap-1.5 relative">
-          <Label for="org-invitees">Invite members</Label>
-          <div class="invite-input-wrap">
-            {#if selected.length > 0}
-              <div class="invite-chips">
-                {#each selected as user (user.userId || user.email)}
-                  <span class="invite-chip">
-                    {user.name}
-                    <button
-                      type="button"
-                      class="invite-chip-remove"
-                      onclick={() => removeUser(user.userId || user.email)}
-                      aria-label={`Remove ${user.name}`}
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                {/each}
-              </div>
-            {/if}
-            <input
-              id="org-invitees"
-              bind:value={searchInput}
-              oninput={onInput}
-              onkeydown={onKeydown}
-              onfocus={() => { if (results.length > 0) dropdownOpen = true; }}
-              placeholder={selected.length ? 'Add more...' : 'Type an email to search...'}
-              class="invite-input"
-              autocomplete="off"
-            />
-          </div>
-
-          {#if dropdownOpen && results.length > 0}
-            <div class="invite-dropdown">
-              {#each results as user (user.userId)}
-                <button
-                  type="button"
-                  class="invite-dropdown-item"
-                  onclick={() => addUser(user)}
-                >
-                  <span class="invite-dropdown-name">{user.name}</span>
-                  <span class="invite-dropdown-email">{user.email}</span>
-                </button>
+      <div class="wl-field invite-field">
+        <Label for="org-invitees" class="wl-label">Invite members</Label>
+        <div class="invite-input-wrap">
+          {#if selected.length > 0}
+            <div class="invite-chips">
+              {#each selected as user (user.userId || user.email)}
+                <span class="invite-chip">
+                  <span class="invite-chip-label">{user.name}</span>
+                  <button
+                    type="button"
+                    class="invite-chip-remove"
+                    onclick={() => removeUser(user.userId || user.email)}
+                    aria-label={`Remove ${user.name}`}
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
               {/each}
             </div>
           {/if}
+          <input
+            id="org-invitees"
+            bind:value={searchInput}
+            oninput={onInput}
+            onkeydown={onKeydown}
+            onfocus={() => { if (results.length > 0) dropdownOpen = true; }}
+            placeholder={selected.length ? 'Add more...' : 'Type an email to search...'}
+            class="invite-input"
+            autocomplete="off"
+          />
         </div>
 
-        <Dialog.Footer>
-          <Button variant="outline" type="button" onclick={resetAndClose}>Cancel</Button>
-          <Button type="submit" disabled={!canSubmit}>
-            {submitting ? 'Creating...' : 'Create organization'}
-          </Button>
-        </Dialog.Footer>
-      </form>
-    </Dialog.Content>
-  </Dialog.Portal>
+        {#if dropdownOpen && results.length > 0}
+          <div class="invite-dropdown">
+            {#each results as user (user.userId)}
+              <button
+                type="button"
+                class="invite-dropdown-item"
+                onclick={() => addUser(user)}
+              >
+                <span class="invite-dropdown-name">{user.name}</span>
+                <span class="invite-dropdown-email">{user.email}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+
+      <Dialog.Footer class="dialog-footer">
+        <Button variant="outline" type="button" onclick={resetAndClose}>Cancel</Button>
+        <Button type="submit" disabled={!canSubmit}>
+          {submitting ? 'Creating...' : 'Create organization'}
+        </Button>
+      </Dialog.Footer>
+    </form>
+  </Dialog.Content>
 </Dialog.Root>
 
 <style>
+  .org-dialog {
+    max-width: 480px;
+  }
+
+  .dialog-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-right: 1.75rem;
+  }
+
+  .dialog-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .org-description {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+
+  .invite-field {
+    position: relative;
+  }
+
   .invite-input-wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.375rem;
     align-items: center;
-    padding: 0.375rem 0.5rem;
-    border: 1px solid hsl(var(--input));
-    border-radius: 0.375rem;
-    background: transparent;
-    min-height: 2.25rem;
+    padding: 0.3rem 0.5rem;
+    min-height: 2.5rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--background) / 0.7);
+    transition:
+      border-color var(--ds-duration-fast) ease,
+      box-shadow var(--ds-duration-fast) ease;
+  }
+
+  .invite-input-wrap:hover {
+    border-color: hsl(var(--border-strong));
   }
 
   .invite-input-wrap:focus-within {
     outline: none;
-    box-shadow: 0 0 0 2px hsl(var(--ring));
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.16);
   }
 
   .invite-chips {
@@ -247,31 +279,48 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.125rem 0.375rem;
-    border-radius: 0.25rem;
-    background: hsl(var(--secondary));
-    font-size: 0.75rem;
+    max-width: 100%;
+    padding: 0.1875rem 0.25rem 0.1875rem 0.5rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    background: hsl(var(--foreground) / 0.05);
+    font-size: 12px;
+    font-weight: 500;
     color: hsl(var(--foreground));
     white-space: nowrap;
+  }
+
+  .invite-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 13rem;
   }
 
   .invite-chip-remove {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
     border: none;
     border-radius: 50%;
     background: transparent;
     color: hsl(var(--muted-foreground));
     cursor: pointer;
     padding: 0;
+    transition:
+      background var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease;
   }
 
   .invite-chip-remove:hover {
-    background: hsl(var(--muted));
-    color: hsl(var(--foreground));
+    background: hsl(var(--destructive) / 0.12);
+    color: hsl(var(--destructive));
+  }
+
+  .invite-chip-remove:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
   }
 
   .invite-input {
@@ -279,14 +328,16 @@
     min-width: 120px;
     border: none;
     background: transparent;
-    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
     outline: none;
-    padding: 0.125rem 0;
+    padding: 0.25rem 0.25rem;
     color: hsl(var(--foreground));
   }
 
   .invite-input::placeholder {
-    color: hsl(var(--muted-foreground));
+    color: hsl(var(--text-subtle));
   }
 
   .invite-dropdown {
@@ -295,12 +346,15 @@
     left: 0;
     right: 0;
     z-index: 50;
-    margin-top: 0.25rem;
+    margin-top: 0.375rem;
+    padding: 0.25rem;
     border: 1px solid hsl(var(--border));
-    border-radius: 0.375rem;
-    background: hsl(var(--popover));
-    box-shadow: var(--shadow-elevated);
-    max-height: 200px;
+    border-radius: var(--ds-radius-lg);
+    background: hsl(var(--popover) / 0.96);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 16px 40px hsl(0 0% 0% / 0.16);
+    max-height: 220px;
     overflow-y: auto;
   }
 
@@ -309,26 +363,36 @@
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.625rem;
     border: none;
+    border-radius: var(--ds-radius-md);
     background: transparent;
     cursor: pointer;
     text-align: left;
-    transition: background 150ms;
+    transition: background var(--ds-duration-fast) ease;
   }
 
-  .invite-dropdown-item:hover {
-    background: hsl(var(--secondary));
+  .invite-dropdown-item:hover,
+  .invite-dropdown-item:focus-visible {
+    background: hsl(var(--foreground) / 0.055);
+    outline: none;
   }
 
   .invite-dropdown-name {
-    font-size: 0.8125rem;
+    font-size: 13px;
     font-weight: 500;
     color: hsl(var(--foreground));
   }
 
   .invite-dropdown-email {
-    font-size: 0.6875rem;
+    font-size: 11.5px;
     color: hsl(var(--muted-foreground));
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
   }
 </style>

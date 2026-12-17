@@ -123,7 +123,7 @@ const createBlockConfig = (): Blockly.BlocklyOptions => {
     horizontalLayout: false,
     toolboxPosition: "start",
     css: true,
-    media: "https://blockly-demo.appspot.com/static/media/",
+    media: "/blockly-media/",
     rtl: false,
     sounds: true,
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

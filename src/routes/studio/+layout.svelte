@@ -160,11 +160,12 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div 
     onmousedown={startResize} 
-    class="w-1.5 cursor-col-resize bg-border hover:bg-primary/50 transition-colors flex items-center justify-center relative z-10"
+    class="studio-separator w-1.5 cursor-col-resize transition-colors flex items-center justify-center relative z-10"
+    class:resizing={isResizingRight}
     role="separator"
     aria-label="Resize panels"
   >
-    <div class="h-8 w-[1px] bg-primary/30"></div>
+    <div class="separator-grip" aria-hidden="true"></div>
   </div>
 
   <div
@@ -179,9 +180,11 @@
 </main>
 
 {#if loadingProject}
-  <div class="studio-loading-overlay" role="status" aria-label="Loading project">
-    <div class="studio-loading-spinner"></div>
-    <span class="studio-loading-text">Loading your project…</span>
+  <div class="studio-loading-overlay wl-animate-fade" role="status" aria-label="Loading project">
+    <div class="studio-loading-card">
+      <div class="studio-loading-spinner" aria-hidden="true"></div>
+      <span class="studio-loading-text">Loading your project…</span>
+    </div>
   </div>
 {/if}
 
@@ -190,18 +193,70 @@
 <svelte:window on:resize={resizeHeight} />
 
 <style>
+  .studio-shell {
+    max-width: 100vw;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: hsl(var(--background));
+  }
+
+  .studio-canvas {
+    background: hsl(var(--background));
+    min-width: 0;
+  }
+
+  .studio-separator {
+    background-color: hsl(var(--border));
+    padding: 0;
+    border: 0;
+    touch-action: none;
+    transition: background-color var(--ds-duration-fast) ease;
+  }
+  .studio-separator:hover,
+  .studio-separator:focus-visible,
+  .studio-separator:active,
+  .studio-separator.resizing {
+    background-color: hsl(var(--accent) / 0.32);
+  }
+  .separator-grip {
+    width: 2px;
+    height: 36px;
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--muted-foreground) / 0.45);
+    pointer-events: none;
+    transition:
+      background-color var(--ds-duration-fast) ease,
+      transform var(--ds-duration-fast) var(--ds-ease-out);
+  }
+  .studio-separator:hover .separator-grip,
+  .studio-separator:focus-visible .separator-grip,
+  .studio-separator:active .separator-grip,
+  .studio-separator.resizing .separator-grip {
+    background: hsl(var(--accent));
+    transform: scaleY(1.35);
+  }
+
+  #right_panel {
+    background: hsl(var(--card));
+    min-width: 0;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+    transition: opacity var(--ds-duration-fast) ease;
+  }
   #right_panel::-webkit-scrollbar {
     width: 6px;
   }
   #right_panel::-webkit-scrollbar-track {
-    background: hsl(var(--background));
+    background: transparent;
   }
   #right_panel::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--ds-radius-pill);
   }
   #right_panel::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground));
+    background: hsl(var(--border-strong));
   }
 
   .studio-loading-overlay {
@@ -209,28 +264,40 @@
     inset: 0;
     z-index: 60;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
+    background: hsl(var(--background) / 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .studio-loading-card {
+    display: flex;
+    align-items: center;
     gap: 0.75rem;
-    background: hsl(var(--background) / 0.7);
-    backdrop-filter: blur(2px);
+    padding: 0.75rem 1rem 0.75rem 0.875rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    background: hsl(var(--card) / 0.76);
+    box-shadow: var(--shadow-elevated);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
   }
-
   .studio-loading-spinner {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.125rem;
+    height: 1.125rem;
     border-radius: 9999px;
-    border: 3px solid hsl(var(--border));
-    border-top-color: hsl(var(--primary));
-    animation: studio-spin 0.7s linear infinite;
+    border: 2px solid hsl(var(--border));
+    border-top-color: hsl(var(--accent));
+    animation: studio-spin 0.75s linear infinite;
+    flex-shrink: 0;
   }
-
   .studio-loading-text {
-    font-size: 0.875rem;
-    color: hsl(var(--muted-foreground));
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: hsl(var(--foreground));
   }
-
   @keyframes studio-spin {
     to { transform: rotate(360deg); }
   }
@@ -238,6 +305,7 @@
   @media (max-width: 760px) {
     .studio-shell {
       flex-direction: column;
+      overflow-x: hidden;
       overflow-y: auto;
     }
 
@@ -264,5 +332,4 @@
       display: none;
     }
   }
-
 </style>

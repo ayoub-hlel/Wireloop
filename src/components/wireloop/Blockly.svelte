@@ -201,4 +201,152 @@
   :global(.blocklyMainBackground) {
     fill: hsl(var(--background)) !important;
   }
+
+  /* Toolbox chrome — overrides Blockly's inline theme colours with tokens. */
+  :global(.blocklyToolboxDiv) {
+    background-color: hsl(var(--bg-surface)) !important;
+    color: hsl(var(--foreground)) !important;
+    font-family: var(--font-sans) !important;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  :global(.blocklyToolboxDiv .blocklyToolboxContents) {
+    display: flex !important;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 6px 10px !important;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeRow) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: 32px !important;
+    line-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 8px 0 5px !important;
+    border-left-width: 3px !important;
+    border-radius: var(--ds-radius-md) !important;
+    background-color: transparent !important;
+    color: hsl(var(--foreground)) !important;
+    cursor: pointer;
+    transition:
+      background-color var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeRowContentContainer) {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeIcon) {
+    display: none !important;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeLabel) {
+    color: hsl(var(--foreground)) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.005em !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeRow:hover) {
+    background-color: hsl(var(--foreground) / 0.055) !important;
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeRow.blocklyTreeSelected),
+  :global(.blocklyToolboxDiv .blocklyToolboxCategory[aria-selected="true"] .blocklyTreeRow) {
+    background-color: hsl(var(--accent) / 0.11) !important;
+    box-shadow: inset 2px 0 0 hsl(var(--accent));
+  }
+  :global(.blocklyToolboxDiv .blocklyTreeSelected .blocklyTreeLabel),
+  :global(.blocklyToolboxDiv .blocklyToolboxCategory[aria-selected="true"] .blocklyTreeLabel) {
+    color: hsl(var(--foreground)) !important;
+    font-weight: 600 !important;
+  }
+  :global(.blocklyToolboxDiv::-webkit-scrollbar) {
+    width: 5px;
+  }
+  :global(.blocklyToolboxDiv::-webkit-scrollbar-track) {
+    background: transparent;
+  }
+  :global(.blocklyToolboxDiv::-webkit-scrollbar-thumb) {
+    background: hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+  }
+  :global(.blocklyToolboxDiv::-webkit-scrollbar-thumb:hover) {
+    background: hsl(var(--border-strong));
+  }
+
+  /* Flyout and scrollbars */
+  :global(.blocklyFlyoutBackground) {
+    fill: hsl(var(--bg-elevated)) !important;
+    fill-opacity: 1 !important;
+    stroke: hsl(var(--border));
+    stroke-width: 1px;
+  }
+  :global(.blocklyScrollbarHandle) {
+    fill: hsl(var(--border-strong)) !important;
+    opacity: 0.55;
+  }
+  :global(.blocklyScrollbarHandle:hover) {
+    opacity: 0.85;
+  }
+  :global(.blocklyScrollbarBackground) {
+    fill: transparent !important;
+  }
+
+  /* Field dropdown menus and tooltips */
+  :global(.blocklyWidgetDiv .blocklyMenu) {
+    background-color: hsl(var(--popover)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: var(--shadow-elevated) !important;
+    font-family: var(--font-sans) !important;
+  }
+  :global(.blocklyWidgetDiv .blocklyMenuItem) {
+    font-family: var(--font-sans) !important;
+    font-size: 13px !important;
+  }
+  :global(.blocklyTooltipDiv) {
+    background-color: hsl(var(--popover)) !important;
+    color: hsl(var(--popover-foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    border-radius: var(--ds-radius-sm) !important;
+    box-shadow: var(--shadow-elevated) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 12px !important;
+  }
+
+  /* Mobile: turn the vertical toolbox into a horizontal category strip. */
+  @media (max-width: 760px) {
+    :global(.blocklyToolboxDiv) {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      scrollbar-width: none;
+    }
+    :global(.blocklyToolboxDiv::-webkit-scrollbar) {
+      display: none;
+    }
+    :global(.blocklyToolboxDiv .blocklyToolboxContents) {
+      flex-direction: row !important;
+      align-items: center;
+      width: max-content;
+      min-width: 100%;
+      padding: 4px 2px 6px !important;
+      gap: 6px !important;
+    }
+    :global(.blocklyToolboxDiv .blocklyToolboxCategory) {
+      flex: 0 0 auto;
+      width: auto !important;
+    }
+    :global(.blocklyToolboxDiv .blocklyTreeRow) {
+      height: 30px !important;
+      line-height: 30px !important;
+      padding: 0 10px 0 7px !important;
+      white-space: nowrap;
+    }
+  }
 </style>

@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { fly } from 'svelte/transition';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { resetWorkspace, workspaceToXML } from '../../core/blockly/helpers/workspace.helper';
   import { createCurrentProject, saveCurrentProject } from '../../stores/project.store';
   import projectStore from '../../stores/project.store';
@@ -139,18 +140,47 @@
 
 <div class="left-toolbar">
   <div class="toolbar-header">
+    <div class="brand-row">
+      <a href="/studio" class="brand-link" aria-label="Wireloop Studio">
+        <img src="/LOGO.svg" alt="" class="logo-img" />
+        <span class="brand-word">Wireloop</span>
+      </a>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          onclick={() => handleNavigate('/projects')}
+          title="All projects"
+          aria-label="All projects"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </button>
+        <button
+          type="button"
+          onclick={toggleDropdown}
+          class="menu-btn"
+          title="Project menu"
+          aria-label="Open project menu"
+          aria-expanded={isDropdownOpen}
+        >
+          <span class="chevron {isDropdownOpen ? 'open' : ''}" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
     <div class="identity-row">
-      <img src="/LOGO%20-%20Inversed.svg" alt="Wireloop" class="logo-img" />
-      <span class="logo-label">{projectName}</span>
-      <button onclick={toggleDropdown} class="menu-btn" title="Project menu" aria-label="Open project menu" aria-expanded={isDropdownOpen}>
-        <span class="chevron {isDropdownOpen ? 'open' : ''}">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </span>
-      </button>
+      <span class="logo-label" title={projectName}>{projectName}</span>
     </div>
 
     <div class="project-meta" aria-live="polite">
-      <span class="project-scope">{projectScope}</span>
+      <span class="project-scope" title={projectScope}>{projectScope}</span>
       <span class="status-line status-{saveStatus}">
         <span class="status-dot" aria-hidden="true"></span>
         {saveStatus === 'saving'
@@ -164,26 +194,32 @@
     </div>
 
     {#if isDropdownOpen}
-      <div class="dropdown-menu" onmouseleave={closeDropdown} transition:fly={{ y: -8, duration: 120 }} role="menu" tabindex="-1">
-        <button class="dropdown-item" onclick={handleExit}>
-          <i class="fa fa-folder-open-o"></i>
+      <div
+        class="dropdown-menu"
+        onmouseleave={closeDropdown}
+        transition:fly={{ y: prefersReducedMotion.current ? 0 : 8, duration: prefersReducedMotion.current ? 0 : 150 }}
+        role="menu"
+        tabindex="-1"
+      >
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleExit}>
+          <i class="fa fa-folder-open-o" aria-hidden="true"></i>
           <span>Exit to projects</span>
         </button>
-        <button class="dropdown-item" onclick={handleNewFile}>
-          <i class="fa fa-file-o"></i>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleNewFile}>
+          <i class="fa fa-file-o" aria-hidden="true"></i>
           <span>New File</span>
         </button>
-        <button class="dropdown-item" onclick={handleSave}>
-          <i class="fa fa-floppy-o"></i>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleSave}>
+          <i class="fa fa-floppy-o" aria-hidden="true"></i>
           <span>Save</span>
         </button>
-        <button class="dropdown-item" onclick={handleFork}>
-          <i class="fa fa-code-fork"></i>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleFork}>
+          <i class="fa fa-code-fork" aria-hidden="true"></i>
           <span>Fork</span>
         </button>
-        <div class="dropdown-divider"></div>
-        <button class="dropdown-item" onclick={() => handleNavigate('/project-settings')}>
-          <i class="fa fa-wrench"></i>
+        <div class="dropdown-divider" role="separator"></div>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={() => handleNavigate('/project-settings')}>
+          <i class="fa fa-wrench" aria-hidden="true"></i>
           <span>Project Settings</span>
         </button>
       </div>
@@ -235,43 +271,291 @@
 </Dialog.Root>
 
 <style>
-  .left-toolbar { width: 180px; height: 100vh; background: hsl(var(--bg-surface)); border-right: 1px solid hsl(var(--border)); display: flex; flex-direction: column; align-items: stretch; position: relative; flex-shrink: 0; z-index: 60; }
-  .toolbar-header { position: relative; padding: 10px 10px 8px; display: flex; flex-direction: column; align-items: stretch; width: 100%; background: hsl(var(--bg-surface)); }
-  .identity-row { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; min-width: 0; padding: 0 2px; }
-  .logo-img { width: 27px; height: auto; filter: brightness(1.1); flex-shrink: 0; }
-  .logo-label { flex: 0 1 auto; max-width: 112px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: hsl(var(--foreground)); text-align: left; letter-spacing: 0.01em; }
-  .menu-btn { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; background: none; border: 0; border-radius: 5px; cursor: pointer; color: hsl(var(--muted-foreground)); }
-  .menu-btn:hover { background: hsl(var(--foreground) / 0.08); color: hsl(var(--foreground)); }
-  .menu-btn:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-  .chevron { display: flex; align-items: center; justify-content: center; color: hsl(var(--muted-foreground)); transition: transform 0.2s; flex-shrink: 0; }
+  .left-toolbar {
+    width: 180px;
+    height: 100vh;
+    box-sizing: border-box;
+    background: hsl(var(--bg-surface));
+    border-right: 1px solid hsl(var(--border));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 40;
+  }
+  .toolbar-header {
+    position: relative;
+    padding: 12px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    background: hsl(var(--bg-surface));
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+  }
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    text-decoration: none;
+    color: hsl(var(--foreground));
+    border-radius: var(--ds-radius-sm);
+  }
+  .brand-link:hover { color: hsl(var(--foreground)); }
+  .logo-img {
+    height: 20px;
+    width: auto;
+    display: block;
+    flex-shrink: 0;
+  }
+  .brand-word {
+    font-family: var(--font-heading);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+    white-space: nowrap;
+  }
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .icon-btn,
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ds-radius-md);
+    cursor: pointer;
+    color: hsl(var(--muted-foreground));
+    transition:
+      background-color var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
+  }
+  .icon-btn:hover,
+  .menu-btn:hover {
+    background: hsl(var(--foreground) / 0.07);
+    color: hsl(var(--foreground));
+  }
+  .icon-btn:active,
+  .menu-btn:active { scale: 0.94; }
+  .menu-btn:focus-visible,
+  .icon-btn:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.75);
+    outline-offset: 2px;
+  }
+  .chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    transition: transform var(--ds-duration-fast) var(--ds-ease-out);
+    flex-shrink: 0;
+  }
   .chevron.open { transform: rotate(180deg); }
-  .dropdown-menu { position: absolute; left: 8px; top: 42px; min-width: 200px; background: hsl(var(--popover)); border: 1px solid hsl(var(--border)); border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); padding: 6px; z-index: 100; display: flex; flex-direction: column; gap: 2px; }
-  .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: none; border: none; color: hsl(var(--popover-foreground)); font-size: 13px; cursor: pointer; border-radius: 4px; width: 100%; text-align: left; transition: background 0.1s; }
-  .dropdown-item:hover { background: hsl(var(--foreground) / 0.1); }
-  .dropdown-item i { width: 18px; text-align: center; font-size: 14px; color: hsl(var(--muted-foreground)); }
-  .dropdown-divider { height: 1px; background: hsl(var(--border)); margin: 4px 8px; }
-  .project-meta { display: flex; align-self: flex-start; align-items: center; justify-content: flex-start; gap: 6px; width: calc(100% - 4px); min-width: 0; padding: 2px 2px 0; }
-  .project-scope { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 500; text-align: left; letter-spacing: 0.02em; }
-  .status-line { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 3px 6px; border: 1px solid hsl(var(--border)); border-radius: 999px; color: hsl(var(--muted-foreground)); background: hsl(var(--muted) / 0.35); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.03em; text-transform: uppercase; }
-  .status-dot { width: 6px; height: 6px; border-radius: 999px; background: hsl(var(--muted-foreground)); }
-  .status-saved { color: hsl(var(--success)); }
+  .identity-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+    padding: 0 2px;
+  }
+  .logo-label {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+    text-align: left;
+  }
+  .project-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 2px;
+  }
+  .project-scope {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: hsl(var(--muted-foreground));
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    letter-spacing: 0.01em;
+  }
+  .status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    padding: 4px 7px 3px;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+    color: hsl(var(--muted-foreground));
+    background: hsl(var(--card) / 0.55);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition:
+      color var(--ds-duration-fast) ease,
+      border-color var(--ds-duration-fast) ease,
+      background-color var(--ds-duration-fast) ease;
+  }
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: hsl(var(--muted-foreground));
+    flex-shrink: 0;
+  }
+  .status-saved {
+    color: hsl(var(--success));
+    border-color: hsl(var(--success) / 0.3);
+    background: hsl(var(--success) / 0.07);
+  }
   .status-saved .status-dot { background: hsl(var(--success)); }
-  .status-saving { color: hsl(var(--accent)); }
-  .status-saving .status-dot { background: hsl(var(--accent)); animation: status-pulse 1s ease-in-out infinite; }
-  .status-error { color: hsl(var(--destructive)); }
+  .status-saving {
+    color: hsl(var(--accent));
+    border-color: hsl(var(--accent) / 0.3);
+    background: hsl(var(--accent) / 0.07);
+  }
+  .status-saving .status-dot {
+    background: hsl(var(--accent));
+    animation: status-pulse 1s ease-in-out infinite;
+  }
+  .status-error {
+    color: hsl(var(--destructive));
+    border-color: hsl(var(--destructive) / 0.35);
+    background: hsl(var(--destructive) / 0.08);
+  }
   .status-error .status-dot { background: hsl(var(--destructive)); }
-  .toolbar-divider { width: 100%; height: 1px; background: hsl(var(--border)); margin: 4px 0; padding: 0 8px; box-sizing: border-box; }
-  .toolbox-host { flex: 1; width: 100%; padding: 4px 0; overflow-y: auto; overflow-x: hidden; }
-  .toolbox-host :global(.blocklyToolboxDiv) { background: hsl(var(--bg-surface)); }
-  .toolbox-host::-webkit-scrollbar { width: 3px; }
+  .dropdown-menu {
+    position: absolute;
+    left: 8px;
+    top: calc(100% - 2px);
+    min-width: 204px;
+    max-width: calc(100vw - 16px);
+    background: hsl(var(--popover) / 0.96);
+    backdrop-filter: blur(var(--ds-blur-glass));
+    -webkit-backdrop-filter: blur(var(--ds-blur-glass));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--ds-radius-xl);
+    box-shadow: var(--shadow-elevated), 0 16px 40px hsl(var(--foreground) / 0.08);
+    padding: 5px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: transparent;
+    border: none;
+    color: hsl(var(--popover-foreground));
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    border-radius: var(--ds-radius-md);
+    width: 100%;
+    text-align: left;
+    transition:
+      background-color var(--ds-duration-fast) ease,
+      color var(--ds-duration-fast) ease,
+      scale var(--ds-duration-fast) ease;
+  }
+  .dropdown-item:hover { background: hsl(var(--foreground) / 0.07); }
+  .dropdown-item:active { scale: 0.985; }
+  .dropdown-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: hsl(var(--muted-foreground));
+  }
+  .dropdown-divider {
+    height: 1px;
+    background: hsl(var(--border));
+    margin: 4px 6px;
+  }
+  .toolbar-divider {
+    width: 100%;
+    height: 1px;
+    background: hsl(var(--border));
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .toolbox-host {
+    flex: 1;
+    width: 100%;
+    padding: 4px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .toolbox-host::-webkit-scrollbar { width: 4px; }
   .toolbox-host::-webkit-scrollbar-track { background: transparent; }
-  .toolbox-host::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 2px; }
+  .toolbox-host::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: var(--ds-radius-pill);
+  }
+  .toolbox-host::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--border-strong));
+  }
   @keyframes status-pulse { 50% { opacity: 0.35; } }
 
   @media (max-width: 760px) {
-    .left-toolbar { width: 100%; height: auto; min-height: 116px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); }
+    .left-toolbar {
+      width: 100%;
+      height: auto;
+      min-height: 116px;
+      border-right: 0;
+      border-bottom: 1px solid hsl(var(--border));
+    }
     .toolbar-header { padding: 10px 12px 8px; }
+    .brand-row { max-width: 100%; }
     .identity-row { padding: 0; }
+    .project-meta { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0; }
     .logo-label { max-width: min(48vw, 220px); }
     .toolbar-divider { display: none; }
     .toolbox-host { height: 64px; flex: none; padding: 4px 12px; }
