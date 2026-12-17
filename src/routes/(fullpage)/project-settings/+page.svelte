@@ -10,10 +10,6 @@ import type { Project } from "../../../types/models";
 import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 import Sun from '@lucide/svelte/icons/sun';
 import Moon from '@lucide/svelte/icons/moon';
-import FolderOpen from '@lucide/svelte/icons/folder-open';
-import Settings from '@lucide/svelte/icons/settings';
-import Cpu from '@lucide/svelte/icons/cpu';
-import Share2 from '@lucide/svelte/icons/share-2';
 import Download from '@lucide/svelte/icons/download';
 import Code from '@lucide/svelte/icons/code';
 import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -135,6 +131,10 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
     saveAs(blob, "arduino_workflow_builder_project.xml");
   }
 
+  function getInitials(name: string): string {
+    return name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+  }
+
   // ponytail: models.ts Project is incomplete (no orgId, different boardType enum);
   // the DB row has more fields, so cast for settings access.
   let project = $derived($projectStore.project as Record<string, unknown> | null);
@@ -190,177 +190,169 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
     </div>
   </nav>
 
-  <div class="settings-main">
-    <header class="settings-header wl-animate-rise">
-      <a href="/projects" class="wl-btn wl-btn-ghost wl-btn-sm back-btn" aria-label="Back to projects">
-        <ArrowLeft size={14} />
-        <span>Projects</span>
-      </a>
-      <div class="header-row">
-        <div class="header-copy">
-          <p class="wl-eyebrow">Project</p>
-          <h1 class="wl-h1">{hasProject ? (projectName || "Untitled project") : "Project settings"}</h1>
-          <p class="wl-subtitle">Manage general details, circuit defaults, sharing, and exports for this project.</p>
-        </div>
-        <div class="header-actions">
-          <a
-            href={projectId ? `/studio?projectid=${encodeURIComponent(projectId)}` : '/studio'}
-            class="wl-btn wl-btn-ghost wl-btn-sm"
-          >
-            <ExternalLink size={14} />
-            <span>Open in Studio</span>
-          </a>
-          <button
-            type="button"
-            class="wl-btn wl-btn-primary wl-btn-sm"
-            disabled={!canSave || !projectId || !isDirty}
-            onclick={saveFile}
-          >
-            {canSave ? 'Save changes' : 'Saving…'}
-          </button>
-        </div>
-      </div>
-    </header>
-
-    {#if saveFeedback}
-      <div class="wl-alert wl-alert-success save-feedback wl-animate-fade" role="status">
-        <Check size={15} />
-        <span>Saved</span>
-      </div>
-    {/if}
-
+  <main class="settings-main">
     {#if !hasProject}
-      <section class="wl-alert wl-alert-info empty-state wl-animate-rise" aria-live="polite">
-        <span class="empty-mark" aria-hidden="true"><FolderOpen size={20} strokeWidth={1.75} /></span>
-        <div class="empty-copy">
-          <p class="wl-eyebrow">No project loaded</p>
-          <h2 class="wl-title empty-title">Open a project to edit its settings</h2>
-          <p class="wl-help">Pick a project from your dashboard or open Studio to get started. Fields stay disabled until a project is loaded.</p>
-          <div class="empty-actions">
-            <a href="/projects" class="wl-btn wl-btn-ghost wl-btn-sm">Back to projects</a>
-            <a href="/studio" class="wl-btn wl-btn-primary wl-btn-sm">
-              <span>Open Studio</span>
+      <div class="empty-header wl-animate-rise">
+        <a href="/projects" class="wl-btn wl-btn-ghost wl-btn-sm" aria-label="Back to projects">
+          <ArrowLeft size={14} />
+          <span>Projects</span>
+        </a>
+      </div>
+
+      <section class="empty-state wl-animate-rise" aria-live="polite">
+        <p class="header-kicker">Project settings</p>
+        <h1 class="wl-h1 empty-title">No project open</h1>
+        <p class="wl-subtitle empty-desc">Open a project from your dashboard or start one in Studio to edit its settings.</p>
+        <div class="empty-actions">
+          <a href="/studio" class="wl-btn wl-btn-primary wl-btn-sm">
+            <ExternalLink size={14} />
+            <span>Open Studio</span>
+          </a>
+        </div>
+      </section>
+    {:else}
+      <header class="settings-header wl-animate-rise">
+        <a href="/projects" class="wl-btn wl-btn-ghost wl-btn-sm back-btn" aria-label="Back to projects">
+          <ArrowLeft size={14} />
+          <span>Projects</span>
+        </a>
+        <div class="header-row">
+          <div class="header-copy">
+            <p class="header-kicker">Project settings</p>
+            <h1 class="wl-h1">{projectName || "Untitled project"}</h1>
+          </div>
+          <div class="header-actions">
+            {#if saveFeedback}
+              <span class="save-feedback wl-animate-fade" role="status">
+                <Check size={14} />
+                <span>Saved</span>
+              </span>
+            {/if}
+            <a
+              href={`/studio?projectid=${encodeURIComponent(projectId)}`}
+              class="wl-btn wl-btn-ghost wl-btn-sm"
+            >
               <ExternalLink size={14} />
+              <span>Open in Studio</span>
             </a>
+            <button
+              type="button"
+              class="wl-btn wl-btn-primary wl-btn-sm"
+              disabled={!canSave || !projectId || !isDirty}
+              onclick={saveFile}
+            >
+              {canSave ? 'Save changes' : 'Saving…'}
+            </button>
           </div>
         </div>
-      </section>
-    {/if}
+      </header>
 
-    <div class="settings-content">
-      <!-- General -->
-      <section class="wl-panel settings-panel wl-animate-rise">
-        <div class="section-head">
-          <span class="section-icon"><Settings size={16} /></span>
-          <div>
-            <h2 class="wl-h2 section-title">General</h2>
-            <p class="wl-caption">Name and description shown in your project library.</p>
-          </div>
-        </div>
-        <div class="wl-divider"></div>
-        <div class="section-body">
-          <div class="wl-field">
-            <label class="wl-label" for="project-name">Name</label>
-            <input class="wl-input" id="project-name" bind:value={projectName} disabled={!hasProject} />
-          </div>
-          <div class="wl-field">
-            <label class="wl-label" for="project-desc">Description</label>
-            <input class="wl-input" id="project-desc" bind:value={projectDescription} disabled={!hasProject} />
-          </div>
-        </div>
-      </section>
-
-      <!-- Circuit settings (absorbs the old circuit-settings route) -->
-      <section class="wl-panel settings-panel wl-animate-rise">
-        <div class="section-head">
-          <span class="section-icon"><Cpu size={16} /></span>
-          <div>
-            <h2 class="wl-h2 section-title">Circuit</h2>
-            <p class="wl-caption">Default board for simulation and uploads.</p>
-          </div>
-        </div>
-        <div class="wl-divider"></div>
-        <div class="section-body">
-          {#if project}
-            <div class="wl-field">
-              <label class="wl-label" for="board-type">Board Type</label>
-              <select id="board-type" bind:value={project.boardType} class="wl-input select-input">
-                <option value="uno">Arduino Uno</option>
-                <option value="nano">Arduino Nano</option>
-                <option value="mega">Arduino Mega</option>
-              </select>
-            </div>
-          {:else}
-            <p class="wl-help">Load a project to edit circuit settings.</p>
-          {/if}
-        </div>
-      </section>
-
-      <!-- Sharing (personal only) -->
-      {#if isPersonal}
-        <section class="wl-panel settings-panel wl-animate-rise">
-          <div class="section-head">
-            <span class="section-icon"><Share2 size={16} /></span>
-            <div>
-              <h2 class="wl-h2 section-title">Sharing</h2>
-              <p class="wl-caption">Invite people to view or edit this personal project.</p>
+      <section class="wl-panel settings-panel wl-animate-rise" aria-label="Project settings">
+        <!-- General -->
+        <div class="panel-group">
+          <h2 class="group-label">General</h2>
+          <div class="setting-row">
+            <label class="row-label" for="project-name">Name</label>
+            <div class="row-control">
+              <input class="wl-input" id="project-name" bind:value={projectName} disabled={!hasProject} />
             </div>
           </div>
           <div class="wl-divider"></div>
-          <div class="section-body">
-            {#if collaborators.length > 0}
-              <div class="share-list">
-                {#each collaborators as c (c.userId)}
-                  <div class="share-row">
-                    <span class="share-name">{c.name}</span>
-                    <span class="wl-chip">{c.role === 'edit' ? 'Editor' : 'Viewer'}</span>
-                    <button type="button" class="share-remove" onclick={() => unshare(c.userId)}>Remove</button>
-                  </div>
-                {/each}
-              </div>
-            {:else}
-              <p class="wl-help">No collaborators yet.</p>
-            {/if}
-            <div class="share-add">
-              <input class="wl-input" bind:value={shareEmail} placeholder="colleague@example.com" aria-label="Collaborator email" disabled={!hasProject} />
-              <select bind:value={shareRole} class="wl-input select-input share-role-select" aria-label="Collaborator role" disabled={!hasProject}>
-                <option value="view">Viewer</option>
-                <option value="edit">Editor</option>
-              </select>
-              <button class="wl-btn wl-btn-primary wl-btn-sm" onclick={share} disabled={!hasProject}>Invite</button>
+          <div class="setting-row">
+            <label class="row-label" for="project-desc">Description</label>
+            <div class="row-control">
+              <input class="wl-input" id="project-desc" bind:value={projectDescription} placeholder="Optional description" disabled={!hasProject} />
             </div>
           </div>
-        </section>
-      {/if}
+        </div>
 
-      <!-- Export -->
-      <section class="wl-panel settings-panel wl-animate-rise">
-        <div class="section-head">
-          <span class="section-icon"><Download size={16} /></span>
-          <div>
-            <h2 class="wl-h2 section-title">Export</h2>
-            <p class="wl-caption">Download the project file or the generated Arduino sketch.</p>
+        <div class="wl-divider"></div>
+
+        <!-- Circuit settings (absorbs the old circuit-settings route) -->
+        <div class="panel-group">
+          <h2 class="group-label">Circuit</h2>
+          <div class="setting-row">
+            <label class="row-label" for="board-type">Board type</label>
+            <div class="row-control">
+              {#if project}
+                <select id="board-type" bind:value={project.boardType} class="wl-input select-input">
+                  <option value="uno">Arduino Uno</option>
+                  <option value="nano">Arduino Nano</option>
+                  <option value="mega">Arduino Mega</option>
+                </select>
+              {:else}
+                <p class="wl-help">Load a project to edit circuit settings.</p>
+              {/if}
+            </div>
           </div>
         </div>
+
+        <!-- Sharing (personal only) -->
+        {#if isPersonal}
+          <div class="wl-divider"></div>
+          <div class="panel-group">
+            <h2 class="group-label">Sharing</h2>
+            {#if collaborators.length > 0}
+              {#each collaborators as c (c.userId)}
+                <div class="setting-row member-row">
+                  <div class="member-info">
+                    <span class="wl-avatar member-avatar" aria-hidden="true">{getInitials(c.name)}</span>
+                    <span class="member-name">{c.name}</span>
+                  </div>
+                  <div class="row-control">
+                    <span class="wl-chip">{c.role === 'edit' ? 'Editor' : 'Viewer'}</span>
+                    <button type="button" class="row-text-btn" onclick={() => unshare(c.userId)}>Remove</button>
+                  </div>
+                </div>
+                <div class="wl-divider"></div>
+              {/each}
+            {:else}
+              <div class="setting-row">
+                <span class="row-label">Collaborators</span>
+                <p class="wl-help row-empty">No collaborators yet.</p>
+              </div>
+              <div class="wl-divider"></div>
+            {/if}
+            <div class="setting-row invite-row">
+              <label class="row-label" for="share-email">Invite people</label>
+              <div class="invite-control">
+                <input id="share-email" class="wl-input invite-email" bind:value={shareEmail} placeholder="colleague@example.com" aria-label="Collaborator email" disabled={!hasProject} />
+                <select bind:value={shareRole} class="wl-input select-input invite-role" aria-label="Collaborator role" disabled={!hasProject}>
+                  <option value="view">Viewer</option>
+                  <option value="edit">Editor</option>
+                </select>
+                <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm invite-btn" onclick={share} disabled={!hasProject}>Invite</button>
+              </div>
+            </div>
+          </div>
+        {/if}
+
         <div class="wl-divider"></div>
-        <div class="section-body export-actions">
-          <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm" onclick={downloadProject} disabled={!hasProject}>
-            <Download size={14} />
-            <span>Download project</span>
-          </button>
-          <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm" onclick={downloadCode} disabled={!hasProject}>
-            <Code size={14} />
-            <span>Download code</span>
-          </button>
+
+        <!-- Export -->
+        <div class="panel-group">
+          <h2 class="group-label">Export</h2>
+          <div class="setting-row">
+            <span class="row-label">Files</span>
+            <div class="row-control export-actions">
+              <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm" onclick={downloadProject} disabled={!hasProject}>
+                <Download size={14} />
+                <span>Download project</span>
+              </button>
+              <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm" onclick={downloadCode} disabled={!hasProject}>
+                <Code size={14} />
+                <span>Download code</span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
-    </div>
-  </div>
+    {/if}
+  </main>
 </div>
-
 <style>
   .settings-main {
-    width: min(100% - 2rem, 720px);
+    width: min(100% - 2rem, 680px);
     margin: 0 auto;
     padding: 6.25rem 0 4rem;
   }
@@ -373,6 +365,10 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
     margin-bottom: 1.25rem;
   }
 
+  .empty-header {
+    margin-bottom: 1rem;
+  }
+
   .header-row {
     display: flex;
     align-items: flex-end;
@@ -383,7 +379,14 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
 
   .header-copy {
     min-width: 0;
-    flex: 1 1 320px;
+    flex: 1 1 280px;
+  }
+
+  .header-kicker {
+    margin: 0 0 0.375rem;
+    font-size: 13px;
+    line-height: 1.4;
+    color: hsl(var(--muted-foreground));
   }
 
   .header-actions {
@@ -394,90 +397,94 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
   }
 
   .save-feedback {
-    margin-bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    color: hsl(var(--success));
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
   }
 
   .empty-state {
-    margin-bottom: 1rem;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.25rem;
-  }
-
-  .empty-mark {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
-    border-radius: var(--ds-radius-lg);
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--foreground) / 0.05);
-    color: hsl(var(--foreground));
-  }
-
-  .empty-copy {
-    min-width: 0;
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4.5rem 1rem 0;
   }
 
   .empty-title {
-    margin: 0.2rem 0 0.25rem;
-    font-size: 1rem;
-    font-weight: 500;
-    color: hsl(var(--foreground));
-    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .empty-desc {
+    margin: 0.625rem 0 0;
+    max-width: 38ch;
   }
 
   .empty-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.5rem;
-    margin-top: 0.875rem;
-  }
-
-  .settings-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    margin-top: 1.5rem;
   }
 
   .settings-panel {
     overflow: hidden;
   }
 
-  .section-head {
+  .panel-group {
     display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1.125rem 1.25rem;
+    flex-direction: column;
   }
 
-  .section-icon {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--foreground) / 0.04);
+  .group-label {
+    margin: 0;
+    padding: 1rem 1.25rem 0.25rem;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
     color: hsl(var(--muted-foreground));
   }
 
-  .section-title {
-    margin: 0;
-  }
-
-  .section-head .wl-caption {
-    margin-top: 0.125rem;
-  }
-
-  .section-body {
+  .setting-row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 1rem;
-    padding: 1.25rem;
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+  }
+
+  .row-label {
+    flex: 0 0 132px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .row-control {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .row-control .wl-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row-empty {
+    flex: 1;
+    min-width: 0;
   }
 
   .select-input {
@@ -485,75 +492,107 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
     cursor: pointer;
   }
 
-  .share-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .share-row {
+  .member-info {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.625rem 0.75rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--ds-radius-lg);
-    background: hsl(var(--card) / 0.35);
   }
 
-  .share-name {
-    flex: 1;
+  .member-avatar {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 11px;
+  }
+
+  .member-name {
     min-width: 0;
-    font-size: 0.875rem;
+    font-size: 13.5px;
     font-weight: 500;
     color: hsl(var(--foreground));
     overflow-wrap: anywhere;
   }
 
-  .share-remove {
-    height: 2rem;
-    padding: 0 0.75rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: hsl(var(--muted-foreground));
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
+  .member-row .row-control {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
   }
 
-  .share-remove:hover {
+  .row-text-btn {
+    height: 2rem;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      color var(--ds-duration-fast) ease,
+      background var(--ds-duration-fast) ease;
+  }
+
+  .row-text-btn:hover {
     color: hsl(var(--destructive));
     background: hsl(var(--destructive) / 0.08);
   }
 
-  .share-add {
+  .row-text-btn:active {
+    background: hsl(var(--destructive) / 0.14);
+  }
+
+  .invite-row {
+    align-items: flex-start;
+  }
+
+  .invite-row .row-label {
+    padding-top: 0.6rem;
+  }
+
+  .invite-control {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
   }
 
-  .share-add :global(.wl-input) {
-    flex: 1 1 200px;
+  .invite-email {
+    flex: 1 1 180px;
     min-width: 0;
   }
 
-  .share-add .share-role-select {
+  .invite-role {
     flex: 0 0 auto;
     width: auto;
-    min-width: 110px;
+    min-width: 104px;
+  }
+
+  .invite-btn {
+    flex: 0 0 auto;
   }
 
   .export-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 560px) {
+    .wl-nav-pill .badge-halo,
+    .wl-nav-right .wl-icon-link {
+      display: none;
+    }
+    .wl-nav-pill {
+      padding-left: 0.75rem;
+    }
+  }
+  @media (max-width: 600px) {
     .settings-main {
-      width: min(100% - 1.5rem, 720px);
+      width: min(100% - 1.5rem, 680px);
       padding: 5.25rem 0 3rem;
     }
 
@@ -561,15 +600,54 @@ import { setTheme as applyTheme, getTheme } from "$lib/theme";
       align-items: flex-start;
     }
 
-    .share-add {
-      flex-direction: column;
-      align-items: stretch;
+    .group-label {
+      padding: 0.875rem 1rem 0.25rem;
     }
 
-    .share-add :global(.wl-input),
-    .share-add .share-role-select {
-      width: 100%;
+    .setting-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .row-label {
+      flex: none;
+    }
+
+    .member-row {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .member-info {
+      flex: 1 1 100%;
+    }
+
+    .member-row .row-control {
       flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .invite-row .row-label {
+      padding-top: 0;
+    }
+
+    .invite-email {
+      flex: 1 1 100%;
+    }
+
+    .invite-control {
+      width: 100%;
+    }
+
+    .export-actions {
+      justify-content: flex-start;
+    }
+
+    .empty-state {
+      padding: 3.5rem 0.5rem 0;
     }
   }
 </style>

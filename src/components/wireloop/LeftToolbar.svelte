@@ -166,6 +166,7 @@
           class="menu-btn"
           title="Project menu"
           aria-label="Open project menu"
+          aria-haspopup="menu"
           aria-expanded={isDropdownOpen}
         >
           <span class="chevron {isDropdownOpen ? 'open' : ''}" aria-hidden="true">
@@ -199,28 +200,54 @@
         onmouseleave={closeDropdown}
         transition:fly={{ y: prefersReducedMotion.current ? 0 : 8, duration: prefersReducedMotion.current ? 0 : 150 }}
         role="menu"
+        aria-label="Project menu"
         tabindex="-1"
       >
-        <button type="button" class="dropdown-item" role="menuitem" onclick={handleExit}>
-          <i class="fa fa-folder-open-o" aria-hidden="true"></i>
-          <span>Exit to projects</span>
-        </button>
-        <button type="button" class="dropdown-item" role="menuitem" onclick={handleNewFile}>
-          <i class="fa fa-file-o" aria-hidden="true"></i>
-          <span>New File</span>
-        </button>
+        <div class="dropdown-header">
+          <span class="dropdown-eyebrow">Project</span>
+          <span class="dropdown-project-name">{projectName}</span>
+        </div>
         <button type="button" class="dropdown-item" role="menuitem" onclick={handleSave}>
-          <i class="fa fa-floppy-o" aria-hidden="true"></i>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+            <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path>
+            <path d="M7 3v4a1 1 0 0 0 1 1h7"></path>
+          </svg>
           <span>Save</span>
         </button>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleNewFile}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+            <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+            <path d="M9 15h6"></path>
+            <path d="M12 18v-6"></path>
+          </svg>
+          <span>New File</span>
+        </button>
         <button type="button" class="dropdown-item" role="menuitem" onclick={handleFork}>
-          <i class="fa fa-code-fork" aria-hidden="true"></i>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="18" r="3"></circle>
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="18" cy="6" r="3"></circle>
+            <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path>
+            <path d="M12 12v3"></path>
+          </svg>
           <span>Fork</span>
         </button>
         <div class="dropdown-divider" role="separator"></div>
         <button type="button" class="dropdown-item" role="menuitem" onclick={() => handleNavigate('/project-settings')}>
-          <i class="fa fa-wrench" aria-hidden="true"></i>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
           <span>Project Settings</span>
+        </button>
+        <div class="dropdown-divider" role="separator"></div>
+        <button type="button" class="dropdown-item" role="menuitem" onclick={handleExit}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Exit to projects</span>
         </button>
       </div>
     {/if}
@@ -469,32 +496,64 @@
     position: absolute;
     left: 8px;
     top: calc(100% - 2px);
-    min-width: 204px;
+    width: 212px;
     max-width: calc(100vw - 16px);
-    background: hsl(var(--popover) / 0.96);
+    box-sizing: border-box;
+    background: hsl(var(--bg-elevated) / 0.94);
     backdrop-filter: blur(var(--ds-blur-glass));
     -webkit-backdrop-filter: blur(var(--ds-blur-glass));
     border: 1px solid hsl(var(--border));
-    border-radius: var(--ds-radius-xl);
-    box-shadow: var(--shadow-elevated), 0 16px 40px hsl(var(--foreground) / 0.08);
+    border-radius: var(--ds-radius-lg);
+    box-shadow: var(--shadow-elevated);
     padding: 5px;
     z-index: 100;
     display: flex;
     flex-direction: column;
     gap: 1px;
+    transform-origin: top left;
+  }
+  .dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 4px 8px 7px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .dropdown-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+  .dropdown-project-name {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+    overflow-wrap: anywhere;
   }
   .dropdown-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: 8px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0 8px;
     background: transparent;
     border: none;
-    color: hsl(var(--popover-foreground));
+    color: hsl(var(--foreground));
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1;
+    letter-spacing: -0.005em;
     cursor: pointer;
     border-radius: var(--ds-radius-md);
     width: 100%;
@@ -504,13 +563,26 @@
       color var(--ds-duration-fast) ease,
       scale var(--ds-duration-fast) ease;
   }
-  .dropdown-item:hover { background: hsl(var(--foreground) / 0.07); }
+  .dropdown-item:hover,
+  .dropdown-item:focus-visible {
+    background: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
+  }
+  .dropdown-item:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.75);
+    outline-offset: -2px;
+  }
   .dropdown-item:active { scale: 0.985; }
-  .dropdown-item i {
+  .dropdown-item svg {
     width: 16px;
-    text-align: center;
-    font-size: 13px;
+    height: 16px;
+    flex-shrink: 0;
     color: hsl(var(--muted-foreground));
+    transition: color var(--ds-duration-fast) ease;
+  }
+  .dropdown-item:hover svg,
+  .dropdown-item:focus-visible svg {
+    color: hsl(var(--foreground));
   }
   .dropdown-divider {
     height: 1px;

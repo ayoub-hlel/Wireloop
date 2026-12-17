@@ -4,6 +4,7 @@
   import GitFork from '@lucide/svelte/icons/git-fork';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Undo2 from '@lucide/svelte/icons/undo-2';
+  import Cpu from '@lucide/svelte/icons/cpu';
 
   type Props = {
     project: DashboardProject;
@@ -80,7 +81,7 @@
       <img src={thumbnailSrc} alt={project.name} class="card-thumbnail" loading="lazy" decoding="async" />
     {:else}
       <div class="card-thumbnail card-thumbnail-fallback" aria-hidden="true">
-        <span class="fallback-grid" aria-hidden="true"></span>
+        <Cpu size={26} strokeWidth={1.5} />
       </div>
     {/if}
 
@@ -189,7 +190,7 @@
   .card-media {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 8.5;
     overflow: hidden;
     background-color: hsl(var(--bg-surface));
     border-bottom: 1px solid hsl(var(--border));
@@ -208,35 +209,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: hsl(var(--bg-surface));
-    background-image:
-      linear-gradient(hsl(var(--foreground) / 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--foreground) / 0.055) 1px, transparent 1px),
-      radial-gradient(90% 80% at 50% 0%, hsl(var(--accent) / 0.09), transparent 70%);
-    background-size: 22px 22px, 22px 22px, 100% 100%;
-  }
-
-  .fallback-grid {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 55%, hsl(var(--background) / 0.35));
-    pointer-events: none;
-  }
-
-  .fallback-label {
-    position: relative;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: hsl(var(--muted-foreground));
-    padding: 0.3rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--card) / 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: linear-gradient(145deg, hsl(var(--bg-elevated)) 0%, hsl(var(--bg-surface)) 100%);
+    box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.04);
+    color: hsl(var(--muted-foreground) / 0.45);
   }
 
   /* Actions */
@@ -386,23 +361,16 @@
   .card-board-chip {
     display: inline-flex;
     align-items: center;
-    height: 1.375rem;
-    padding: 0 0.5rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 999px;
-    background: hsl(var(--foreground) / 0.035);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 400;
     color: hsl(var(--muted-foreground));
   }
 
   .card-edited {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.01em;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0;
     color: hsl(var(--muted-foreground));
   }
 
@@ -414,7 +382,7 @@
   @media (max-width: 640px) {
     .card-media {
       aspect-ratio: 16 / 7;
-      max-height: 150px;
+      max-height: 132px;
     }
   }
 </style>

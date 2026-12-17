@@ -14,7 +14,6 @@
   import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
   import Settings from '@lucide/svelte/icons/settings';
   import LogOut from '@lucide/svelte/icons/log-out';
-  import { goto } from '$app/navigation';
   import { toggleTheme } from "$lib/theme";
   import type { OrgInfo } from "../../../stores/org.store";
   import type { DashboardFilter } from './dashboard.svelte.ts';
@@ -34,6 +33,7 @@
     onOpenSettings?: () => void;
     onNewProject?: () => void;
     onCreateOrg?: () => void;
+    onOpenOrgSettings?: () => void;
   };
 
   let {
@@ -51,6 +51,7 @@
     onOpenSettings = () => {},
     onNewProject = () => {},
     onCreateOrg = () => {},
+    onOpenOrgSettings = () => {},
   }: Props = $props();
 
   function getInitials(name: string): string {
@@ -157,7 +158,7 @@
     <!-- Org switcher -->
     <div class="sidebar-section sidebar-org-section">
       <span class="sidebar-section-label wl-eyebrow">Workspace</span>
-      <OrgSwitcher {orgs} bind:selectedOrgId {onSelectOrg} onCreateOrg={onCreateOrg} {collapsed} />
+      <OrgSwitcher {orgs} bind:selectedOrgId {onSelectOrg} onCreateOrg={onCreateOrg} onOpenOrgSettings={onOpenOrgSettings} {collapsed} />
     </div>
 
     <!-- Org-scoped filters -->
@@ -252,7 +253,7 @@
       <item.icon size={21} />
     </button>
   {/each}
-  <button class="mobile-nav-item" onclick={() => goto('/settings')} aria-label="Settings">
+  <button class="mobile-nav-item" onclick={onOpenSettings} aria-label="Settings">
     {#if userImage}
       <img src={userImage} alt="" class="mobile-nav-avatar" />
     {:else}
@@ -270,7 +271,7 @@
     width: var(--sb-width);
     height: 100dvh;
     border-right: 1px solid hsl(var(--border));
-    background-color: hsl(var(--sidebar-background));
+    background-color: hsl(var(--background));
     z-index: 40;
     transition: width var(--ds-duration) var(--ds-ease-out);
   }
@@ -292,7 +293,7 @@
   .sidebar-top {
     display: flex;
     align-items: center;
-    height: 92px;
+    height: 72px;
     flex-shrink: 0;
     margin-inline: calc(var(--sb-pad) * -1);
     padding-inline: var(--sb-pad);

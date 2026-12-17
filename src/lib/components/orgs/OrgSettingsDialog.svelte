@@ -1,34 +1,40 @@
 <script lang="ts">
   import * as Dialog from '$lib/components/ui/dialog/index.js';
   import * as Tabs from '$lib/components/ui/tabs/index.js';
-  import { Button } from '$lib/components/ui/button/index.js';
-  import { Input } from '$lib/components/ui/input/index.js';
-  import { Label } from '$lib/components/ui/label/index.js';
-  import { Separator } from '$lib/components/ui/separator/index.js';
   import { getApiClient } from '../../../stores/api.client';
   import { onErrorMessage, onSuccess } from '../../../help/alerts';
 
   type Member = { userId: string; name: string; email: string; role: string };
 
-  let { open = $bindable(false) }: { open: boolean } = $props();
+  let { open = $bindable(false) } = $props();
   let orgId = $state('');
   let orgName = $state('');
   let orgSlug = $state('');
   let orgDescription = $state('');
   let isOwner = $state(false);
+  let isAdmin = $state(false);
   let saving = $state(false);
+  let activeTab = $state('info');
 
   let members = $state<Member[]>([]);
   let loadingMembers = $state(false);
   let inviteEmail = $state('');
   let inviteRole = $state<'admin' | 'user' | 'viewer'>('user');
+  let transferUserId = $state('');
+  let confirmDelete = $state('');
 
-  export function load(org: { id: string; name: string; slug: string; description?: string | null }, role: string) {
+  export function load(org: { id: string; name: string; slug: string; description?: string | null }, orgRole: string) {
     orgId = org.id;
     orgName = org.name;
     orgSlug = org.slug;
     orgDescription = org.description ?? '';
-    isOwner = role === 'owner';
+    isOwner = orgRole === 'owner';
+    isAdmin = orgRole === 'owner' || orgRole === 'admin';
+    transferUserId = '';
+    confirmDelete = '';
+    inviteEmail = '';
+    inviteRole = 'user';
+    activeTab = 'info';
     open = true;
     loadMembers();
   }
@@ -39,18 +45,24 @@
     try {
       const res = (await getApiClient().query('org:getMembers', { orgId })) as Member[];
       members = res ?? [];
-    } catch { members = []; }
-    finally { loadingMembers = false; }
+    } catch {
+      members = [];
+    } finally {
+      loadingMembers = false;
+    }
   }
 
   async function saveInfo() {
-    if (!orgId) return;
+    if (!orgId || !isOwner) return;
     saving = true;
     try {
       await getApiClient().mutation('org:update', { orgId, name: orgName, slug: orgSlug, description: orgDescription });
       onSuccess('Organization updated');
-    } catch (e) { onErrorMessage('Could not update organization', e); }
-    finally { saving = false; }
+    } catch (e) {
+      onErrorMessage('Could not update organization', e);
+    } finally {
+      saving = false;
+    }
   }
 
   async function invite() {
@@ -61,35 +73,60 @@
       inviteEmail = '';
       inviteRole = 'user';
       loadMembers();
-    } catch (e) { onErrorMessage('Could not invite', e); }
+    } catch (e) {
+      onErrorMessage('Could not invite', e);
+    }
   }
 
-  async function changeRole(userId: string, role: string) {
+  async function changeRole(userId: string, nextRole: string) {
     try {
-      await getApiClient().mutation('org:changeRole', { orgId, userId, role });
-      members = members.map(m => m.userId === userId ? { ...m, role } : m);
-    } catch (e) { onErrorMessage('Could not change role', e); }
+      await getApiClient().mutation('org:changeRole', { orgId, userId, role: nextRole });
+      members = members.map(m => (m.userId === userId ? { ...m, role: nextRole } : m));
+    } catch (e) {
+      onErrorMessage('Could not change role', e);
+    }
   }
 
   async function removeMember(userId: string) {
     try {
       await getApiClient().mutation('org:removeMember', { orgId, userId });
       members = members.filter(m => m.userId !== userId);
-    } catch (e) { onErrorMessage('Could not remove member', e); }
+    } catch (e) {
+      onErrorMessage('Could not remove member', e);
+    }
+  }
+
+  async function transferOwnership() {
+    if (!transferUserId) return;
+    try {
+      await getApiClient().mutation('org:transferOwnership', { orgId, newOwnerId: transferUserId });
+      onSuccess('Ownership transferred');
+      transferUserId = '';
+      await loadMembers();
+    } catch (e) {
+      onErrorMessage('Could not transfer ownership', e);
+    }
   }
 
   async function leaveOrg() {
     try {
       await getApiClient().mutation('org:leave', { orgId });
       open = false;
-    } catch (e) { onErrorMessage('Could not leave organization', e); }
+      window.location.href = '/projects';
+    } catch (e) {
+      onErrorMessage('Could not leave organization', e);
+    }
   }
 
   async function deleteOrg() {
+    if (confirmDelete !== orgName) return;
     try {
       await getApiClient().mutation('org:delete', { orgId });
       open = false;
-    } catch (e) { onErrorMessage('Could not delete organization', e); }
+      window.location.href = '/projects';
+    } catch (e) {
+      onErrorMessage('Could not delete organization', e);
+    }
   }
 
   function getInitials(name: string): string {
@@ -98,252 +135,339 @@
 </script>
 
 <Dialog.Root bind:open>
-  <Dialog.Content class="settings-dialog">
-    <Dialog.Header class="dialog-head">
-      <span class="wl-eyebrow">Organization</span>
-      <Dialog.Title class="wl-title">Organization Settings</Dialog.Title>
-      <Dialog.Description class="wl-caption">
-        Manage workspace details and team access.
-      </Dialog.Description>
+  <Dialog.Content class="org-settings-dialog">
+    <Dialog.Header class="org-dialog-head">
+      <div class="org-title-row">
+        <span class="org-badge" aria-hidden="true">{getInitials(orgName || '?')}</span>
+        <div class="org-title-copy">
+          <Dialog.Title class="wl-title">{orgName || 'Organization settings'}</Dialog.Title>
+          <Dialog.Description class="wl-caption">Workspace settings and members.</Dialog.Description>
+        </div>
+      </div>
     </Dialog.Header>
 
-    <Tabs.Root value="info" class="settings-tabs">
-      <Tabs.List class="settings-tabs-list">
+    <Tabs.Root bind:value={activeTab} class="org-tabs">
+      <Tabs.List class="org-tabs-list">
         <Tabs.Trigger value="info">General</Tabs.Trigger>
         <Tabs.Trigger value="members">Members</Tabs.Trigger>
       </Tabs.List>
 
-      <!-- General Tab -->
-      <Tabs.Content value="info" class="settings-tab-content">
+      <Tabs.Content value="info" class="org-tab-pane">
+        <div class="org-tab-content">
+        {#if !isOwner}
+          <p class="wl-help org-readonly-note">Only the owner can edit these settings.</p>
+        {/if}
         <div class="wl-field">
-          <Label for="org-name" class="wl-label">Organization name</Label>
-          <Input id="org-name" bind:value={orgName} placeholder="My Organization" />
+          <label class="wl-label" for="org-name">Name</label>
+          <input id="org-name" class="wl-input" bind:value={orgName} placeholder="My Organization" disabled={!isOwner} />
         </div>
         <div class="wl-field">
-          <Label for="org-slug" class="wl-label">Slug</Label>
-          <Input id="org-slug" bind:value={orgSlug} placeholder="my-org" />
+          <label class="wl-label" for="org-slug">Slug</label>
+          <input id="org-slug" class="wl-input" bind:value={orgSlug} placeholder="my-org" disabled={!isOwner} />
         </div>
         <div class="wl-field">
-          <Label for="org-desc" class="wl-label">Description</Label>
-          <Input id="org-desc" bind:value={orgDescription} placeholder="Optional" />
+          <label class="wl-label" for="org-desc">Description</label>
+          <input id="org-desc" class="wl-input" bind:value={orgDescription} placeholder="Optional" disabled={!isOwner} />
         </div>
         {#if isOwner}
-          <div class="settings-actions">
-            <Button size="sm" disabled={saving || !orgName.trim()} onclick={saveInfo}>
-              {saving ? 'Saving...' : 'Save changes'}
-            </Button>
+          <div class="org-actions">
+            <button type="button" class="wl-btn wl-btn-primary wl-btn-sm" disabled={saving || !orgName.trim()} onclick={saveInfo}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
           </div>
         {/if}
+        </div>
       </Tabs.Content>
 
-      <!-- Members Tab -->
-      <Tabs.Content value="members" class="settings-tab-content">
-        {#if isOwner || members.find(m => m.userId === '')}
-          <div class="share-add">
-            <Input bind:value={inviteEmail} placeholder="colleague@example.com" class="share-email-input" aria-label="Email address" />
-            <select bind:value={inviteRole} class="share-role-select" aria-label="Role">
+      <Tabs.Content value="members" class="org-tab-pane">
+        <div class="org-tab-content">
+        {#if isAdmin}
+          <div class="org-invite">
+            <input class="wl-input" bind:value={inviteEmail} placeholder="colleague@example.com" aria-label="Email address" />
+            <select bind:value={inviteRole} class="wl-input org-select" aria-label="Role">
               <option value="admin">Admin</option>
               <option value="user">User</option>
               <option value="viewer">Viewer</option>
             </select>
-            <Button size="sm" onclick={invite}>Invite</Button>
+            <button type="button" class="wl-btn wl-btn-primary wl-btn-sm" onclick={invite}>Invite</button>
           </div>
-          <Separator />
         {/if}
 
         {#if loadingMembers}
-          <div class="member-skeletons" aria-label="Loading members">
-            <div class="member-skeleton wl-skeleton"></div>
-            <div class="member-skeleton wl-skeleton"></div>
+          <div class="org-member-skeletons" aria-label="Loading members">
+            <div class="org-member-skeleton wl-skeleton"></div>
+            <div class="org-member-skeleton wl-skeleton"></div>
           </div>
         {:else if members.length > 0}
-          <div class="share-list">
+          <div class="org-members">
             {#each members as m (m.userId)}
-              <div class="share-row">
-                <span class="wl-avatar member-avatar" aria-hidden="true">{getInitials(m.name)}</span>
-                <div class="share-info">
-                  <span class="share-name">{m.name}</span>
-                  <span class="share-email">{m.email}</span>
+              <div class="org-member-row">
+                <span class="wl-avatar org-member-avatar" aria-hidden="true">{getInitials(m.name)}</span>
+                <div class="org-member-info">
+                  <span class="org-member-name">{m.name}</span>
+                  <span class="org-member-email">{m.email}</span>
                 </div>
                 {#if isOwner && m.role !== 'owner'}
-                  <select class="share-role-select" aria-label={`Role for ${m.name}`} value={m.role} onchange={(e) => changeRole(m.userId, (e.target as HTMLSelectElement).value)}>
+                  <select
+                    class="org-role-select"
+                    aria-label={`Role for ${m.name}`}
+                    value={m.role}
+                    onchange={(e) => changeRole(m.userId, (e.target as HTMLSelectElement).value)}
+                  >
                     <option value="admin">Admin</option>
                     <option value="user">User</option>
                     <option value="viewer">Viewer</option>
                   </select>
-                  <button class="share-remove" onclick={() => removeMember(m.userId)} aria-label="Remove {m.name}" title="Remove {m.name}">
-                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.152 5.152a.5.5 0 0 1 .707 0L12 11.293l6.141-6.141a.5.5 0 1 1 .707.707L12.707 12l6.141 6.141a.5.5 0 1 1-.707.707L12 12.707l-6.141 6.141a.5.5 0 1 1-.707-.707L11.293 12 5.152 5.859a.5.5 0 0 1 0-.707" clip-rule="evenodd"/></svg>
+                  <button type="button" class="org-remove-btn" onclick={() => removeMember(m.userId)} aria-label="Remove {m.name}" title="Remove {m.name}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                   </button>
-                {:else if m.role === 'owner'}
-                  <span class="owner-badge">Owner</span>
+                {:else}
+                  <span class="org-role-badge">{m.role}</span>
                 {/if}
               </div>
             {/each}
           </div>
         {:else}
-          <div class="empty-members">
+          <div class="org-empty">
             <span class="wl-eyebrow">No members yet</span>
             <p class="wl-caption">Invite teammates to collaborate in this organization.</p>
           </div>
         {/if}
 
-        {#if !isOwner}
-          <div class="danger-zone">
-            <div class="danger-copy">
-              <span class="danger-title">Leave organization</span>
-              <p class="wl-help">You will lose access to this organization's projects.</p>
+        {#if isOwner}
+          <div class="org-danger">
+            <div class="org-danger-head">
+              <span class="org-danger-title">Transfer ownership</span>
+              <p class="wl-help">Move this workspace to another member. You will become an admin.</p>
             </div>
-            <Button size="sm" variant="destructive" onclick={leaveOrg}>Leave organization</Button>
+            <div class="org-danger-row">
+              <select bind:value={transferUserId} class="wl-input org-select" aria-label="New owner">
+                <option value="">Select a member</option>
+                {#each members.filter(m => m.role !== 'owner') as m (m.userId)}
+                  <option value={m.userId}>{m.name || m.email}</option>
+                {/each}
+              </select>
+              <button type="button" class="wl-btn wl-btn-danger wl-btn-sm" disabled={!transferUserId} onclick={transferOwnership}>Transfer</button>
+            </div>
+          </div>
+          <div class="org-danger">
+            <div class="org-danger-head">
+              <span class="org-danger-title">Delete organization</span>
+              <p class="wl-help">This permanently deletes the organization, its projects, and its workspace.</p>
+            </div>
+            <div class="org-danger-row">
+              <input class="wl-input" bind:value={confirmDelete} placeholder={`Type "${orgName}" to confirm`} aria-label="Confirm organization name" />
+              <button type="button" class="wl-btn wl-btn-danger wl-btn-sm" disabled={confirmDelete !== orgName || !orgName} onclick={deleteOrg}>Delete</button>
+            </div>
           </div>
         {:else}
-          <div class="danger-zone">
-            <div class="danger-copy">
-              <span class="danger-title">Delete organization</span>
-              <p class="wl-help">This permanently deletes the organization and its workspace.</p>
+          <div class="org-danger">
+            <div class="org-danger-head">
+              <span class="org-danger-title">Leave organization</span>
+              <p class="wl-help">You will lose access to this organization's projects.</p>
             </div>
-            <Button size="sm" variant="destructive" onclick={deleteOrg}>Delete organization</Button>
+            <div class="org-danger-row">
+              <button type="button" class="wl-btn wl-btn-danger wl-btn-sm" onclick={leaveOrg}>Leave organization</button>
+            </div>
           </div>
         {/if}
+        </div>
       </Tabs.Content>
     </Tabs.Root>
 
-    <Dialog.Footer class="dialog-footer">
-      <Button variant="outline" size="sm" onclick={() => (open = false)}>Close</Button>
+    <Dialog.Footer class="org-dialog-footer">
+      <button type="button" class="wl-btn wl-btn-ghost wl-btn-sm" onclick={() => (open = false)}>Close</button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
 
 <style>
-  .settings-dialog {
-    max-width: 560px;
+  :global(.org-settings-dialog[data-slot="dialog-content"]) {
+    width: min(100%, 580px);
+    max-width: 580px;
+    max-height: min(86svh, 720px);
+    overflow-y: auto;
+    padding: 0 !important;
+    gap: 0 !important;
   }
 
-  .dialog-head {
+  :global(.org-settings-dialog .org-dialog-head) {
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid hsl(var(--border));
+    gap: 0;
+  }
+
+  .org-title-row {
     display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding-right: 1.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 2rem;
   }
 
-  .settings-tabs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .settings-tabs-list {
-    display: inline-flex;
-    align-self: flex-start;
-    gap: 2px;
-    padding: 3px;
-    margin-bottom: 1rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 999px;
-    background: hsl(var(--foreground) / 0.045);
-    height: auto;
-  }
-
-  .settings-tabs-list :global([data-slot="tabs-trigger"]) {
+  .org-badge {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
     flex: none;
-    height: 2rem;
-    padding: 0 0.875rem;
-    border: 0;
-    border-radius: 999px;
+    border-radius: var(--ds-radius-lg);
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--foreground) / 0.05);
+    font-size: 13px;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .org-title-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .org-title-copy :global([data-slot="dialog-title"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.org-settings-dialog .org-tabs) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  :global(.org-settings-dialog [role="tablist"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid hsl(var(--border));
+    border-radius: 0;
+    height: auto;
     background: transparent;
-    color: hsl(var(--muted-foreground));
+  }
+
+  :global(.org-settings-dialog [role="tab"]) {
+    position: relative;
+    flex: none;
+    height: 2.5rem;
+    padding: 0 0.5rem;
+    margin-right: 0.75rem;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: hsl(var(--muted-foreground)) !important;
     font-size: 13px;
     font-weight: 500;
-    box-shadow: none;
-    transition:
-      background var(--ds-duration-fast) ease,
-      color var(--ds-duration-fast) ease;
+    box-shadow: none !important;
+    opacity: 1;
   }
 
-  .settings-tabs-list :global([data-slot="tabs-trigger"]:hover) {
-    color: hsl(var(--foreground));
+  :global(.org-settings-dialog [role="tab"]::after) {
+    display: none !important;
   }
 
-  .settings-tabs-list :global([data-slot="tabs-trigger"][data-state="active"]) {
-    background: hsl(var(--card));
-    color: hsl(var(--foreground));
-    box-shadow:
-      0 1px 2px hsl(0 0% 0% / 0.12),
-      0 0 0 1px hsl(var(--border));
+  :global(.org-settings-dialog [role="tab"]:hover) {
+    color: hsl(var(--foreground)) !important;
   }
 
-  .settings-tabs-list :global([data-slot="tabs-trigger"]::after) {
-    display: none;
+  :global(.org-settings-dialog [role="tab"][data-state="active"]),
+  :global(.org-settings-dialog [role="tab"][aria-selected="true"]) {
+    color: hsl(var(--foreground)) !important;
+    box-shadow: inset 0 -2px 0 hsl(var(--foreground)) !important;
   }
 
-  .settings-tab-content {
+  :global(.org-settings-dialog .org-tab-pane) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .org-tab-content {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.875rem;
+    padding: 1.25rem 1.5rem;
   }
 
-  .settings-actions {
+  .org-readonly-note {
+    margin: 0;
+  }
+
+  .org-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
     margin-top: 0.25rem;
   }
 
-  .share-list {
+  .org-invite {
     display: flex;
-    flex-direction: column;
     gap: 0.5rem;
+    align-items: center;
   }
 
-  .share-row {
+  .org-invite > .wl-input:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .org-select {
+    width: auto;
+    min-width: 5.75rem;
+    padding-inline: 0.65rem;
+  }
+
+  .org-members {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .org-member-row {
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    min-height: 3rem;
-    padding: 0.5rem 0.625rem;
-    background: hsl(var(--card) / 0.4);
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--ds-radius-lg);
-    transition: border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
+    min-height: 3.1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid hsl(var(--border));
   }
 
-  .share-row:hover {
-    border-color: hsl(var(--border-strong));
-    background: hsl(var(--card) / 0.6);
+  .org-member-row:last-child {
+    border-bottom: 0;
   }
 
-  .member-avatar {
+  .org-member-avatar {
     width: 2rem;
     height: 2rem;
     font-size: 11px;
-    border-radius: 999px;
   }
 
-  .share-info {
+  .org-member-info {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    gap: 0.125rem;
+    gap: 0.1rem;
   }
 
-  .share-name {
-    font-size: 13.5px;
-    color: hsl(var(--foreground));
-    font-weight: 500;
+  .org-member-name,
+  .org-member-email {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .share-email {
+  .org-member-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  .org-member-email {
     font-size: 11.5px;
     color: hsl(var(--muted-foreground));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .share-role-select {
+  .org-role-select {
     height: 2rem;
     padding: 0 0.5rem;
     border: 1px solid hsl(var(--border));
@@ -352,136 +476,132 @@
     color: hsl(var(--foreground));
     font-size: 12px;
     cursor: pointer;
-    transition: border-color var(--ds-duration-fast) ease;
   }
 
-  .share-role-select:hover {
-    border-color: hsl(var(--border-strong));
-  }
-
-  .share-role-select:focus-visible {
+  .org-role-select:focus-visible {
     outline: none;
     border-color: hsl(var(--ring));
     box-shadow: 0 0 0 3px hsl(var(--ring) / 0.16);
   }
 
-  .share-remove {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .org-remove-btn {
+    display: grid;
+    place-items: center;
     width: 2rem;
     height: 2rem;
-    flex: none;
-    border: none;
+    border: 0;
     border-radius: 999px;
     background: transparent;
     color: hsl(var(--muted-foreground));
     cursor: pointer;
-    transition: color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
+    transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease;
   }
 
-  .share-remove:hover {
+  .org-remove-btn:hover {
     background: hsl(var(--destructive) / 0.1);
     color: hsl(var(--destructive));
   }
 
-  .share-remove:focus-visible {
-    outline: 2px solid hsl(var(--ring));
+  .org-remove-btn:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.75);
     outline-offset: 2px;
   }
 
-  .share-add {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .share-email-input {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .owner-badge {
+  .org-role-badge {
     display: inline-flex;
     align-items: center;
     height: 1.5rem;
     padding: 0 0.5rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 500;
-    color: hsl(var(--muted-foreground));
-    border: 1px solid hsl(var(--border));
-    border-radius: 999px;
-    background: hsl(var(--foreground) / 0.035);
-    text-transform: uppercase;
     letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
   }
 
-  .member-skeletons {
+  .org-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1.5rem 1rem;
+    border: 1px dashed hsl(var(--border));
+    border-radius: var(--ds-radius-lg);
+    text-align: center;
+  }
+
+  .org-member-skeletons {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
 
-  .member-skeleton {
-    height: 3.25rem;
+  .org-member-skeleton {
+    height: 3.1rem;
     border-radius: var(--ds-radius-lg);
   }
 
-  .empty-members {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 1.125rem 1rem;
-    border: 1px dashed hsl(var(--border));
-    border-radius: var(--ds-radius-lg);
-    text-align: center;
-    align-items: center;
-  }
-
-  .danger-zone {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.875rem;
-    padding: 0.75rem 0.875rem;
+  .org-danger {
+    padding: 0.875rem 1rem;
     border: 1px solid hsl(var(--destructive) / 0.25);
     border-radius: var(--ds-radius-lg);
-    background: hsl(var(--destructive) / 0.045);
-  }
-
-  .danger-copy {
+    background: hsl(var(--destructive) / 0.04);
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
+    gap: 0.625rem;
   }
 
-  .danger-title {
+  .org-danger-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .org-danger-title {
     font-size: 13.5px;
     font-weight: 500;
     color: hsl(var(--foreground));
   }
 
-  .dialog-footer {
+  .org-danger-row {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
     gap: 0.5rem;
-    padding-top: 0.25rem;
   }
 
-  @media (max-width: 480px) {
-    .share-add {
+  .org-danger-row > .wl-input,
+  .org-danger-row > .org-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.org-settings-dialog .org-dialog-footer) {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.875rem 1.5rem 1.125rem;
+    border-top: 1px solid hsl(var(--border));
+    margin-top: 0;
+  }
+
+  @media (max-width: 520px) {
+    .org-invite {
       flex-wrap: wrap;
     }
 
-    .share-email-input {
-      flex: 1 1 100%;
+    .org-invite > .wl-input:first-child {
+      flex-basis: 100%;
     }
 
-    .danger-zone {
-      flex-direction: column;
-      align-items: stretch;
+    .org-danger-row {
+      flex-wrap: wrap;
+    }
+
+    .org-danger-row > .wl-input,
+    .org-danger-row > .org-select {
+      flex-basis: 100%;
     }
   }
 </style>

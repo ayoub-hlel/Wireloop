@@ -260,6 +260,7 @@
   :global(.blocklyToolboxDiv .blocklyToolboxCategory[aria-selected="true"] .blocklyTreeRow) {
     background-color: hsl(var(--accent) / 0.11) !important;
     box-shadow: inset 2px 0 0 hsl(var(--accent));
+    border-left-color: transparent !important;
   }
   :global(.blocklyToolboxDiv .blocklyTreeSelected .blocklyTreeLabel),
   :global(.blocklyToolboxDiv .blocklyToolboxCategory[aria-selected="true"] .blocklyTreeLabel) {
@@ -286,6 +287,39 @@
     fill-opacity: 1 !important;
     stroke: hsl(var(--border));
     stroke-width: 1px;
+  }
+  /* Flyout buttons — CSS-only restyle. Blockly owns button geometry and text layout. */
+  :global(.blocklyFlyoutButton) {
+    cursor: pointer;
+  }
+  :global(.blocklyFlyoutButtonBackground) {
+    fill: hsl(var(--foreground) / 0.055) !important;
+    stroke: hsl(var(--border)) !important;
+    stroke-width: 1px !important;
+    rx: var(--ds-radius-md);
+    ry: var(--ds-radius-md);
+    transition:
+      fill var(--ds-duration-fast) ease,
+      stroke var(--ds-duration-fast) ease;
+  }
+  :global(.blocklyFlyoutButtonShadow) {
+    fill: hsl(var(--foreground) / 0.06) !important;
+    rx: var(--ds-radius-md);
+    ry: var(--ds-radius-md);
+  }
+  :global(.blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground),
+  :global(.blocklyFlyoutButtonHover .blocklyFlyoutButtonBackground) {
+    fill: hsl(var(--muted-foreground) / 0.18) !important;
+    stroke: hsl(var(--border-strong)) !important;
+  }
+  :global(.blocklyFlyoutButton .blocklyFlyoutButtonText),
+  :global(.blocklyFlyoutButton .blocklyText) {
+    fill: hsl(var(--foreground)) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    pointer-events: none;
+    transform: translateY(-1px);
   }
   :global(.blocklyScrollbarHandle) {
     fill: hsl(var(--border-strong)) !important;

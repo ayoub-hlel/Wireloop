@@ -3,7 +3,6 @@
   import * as Command from "$lib/components/ui/command/index.js";
   import * as Dialog from "$lib/components/ui/dialog/index.js";
   import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-  import { goto } from "$app/navigation";
   import type { OrgInfo } from "../../../stores/org.store";
 
   type Props = {
@@ -13,6 +12,7 @@
     mobile?: boolean;
     onSelectOrg?: (orgId: string | null) => void;
     onCreateOrg?: () => void;
+    onOpenOrgSettings?: () => void;
   };
 
   let {
@@ -22,6 +22,7 @@
     mobile = false,
     onSelectOrg = () => {},
     onCreateOrg = () => {},
+    onOpenOrgSettings = () => {},
   }: Props = $props();
 
   let open = $state(false);
@@ -103,7 +104,7 @@
           <span>Create organization</span>
         </button>
         {#if currentOrg}
-          <button class="mobile-org-create" onclick={() => { open = false; goto(`/org/${currentOrg.slug}/settings`); }}>
+          <button class="mobile-org-create" onclick={() => { open = false; onOpenOrgSettings(); }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
             <span>Organization settings</span>
           </button>
@@ -157,6 +158,18 @@
         </Command.Group>
       </Command.List>
     </Command.Root>
+    {#if currentOrg}
+      <button
+        class="org-create-btn org-settings-link"
+        onclick={() => {
+          open = false;
+          onOpenOrgSettings();
+        }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Organization settings</span>
+      </button>
+    {/if}
     <button
       class="org-create-btn"
       onclick={() => {
@@ -170,17 +183,6 @@
   </Popover.Content>
   </Popover.Root>
 
-  {#if currentOrg && !collapsed}
-    <button
-      class="org-settings-btn"
-      type="button"
-      aria-label="Organization settings"
-      title="Organization settings"
-      onclick={() => goto(`/org/${currentOrg.slug}/settings`)}
-    >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-    </button>
-  {/if}
 </div>
 {/if}
 
@@ -205,6 +207,35 @@
 
   :global(.org-popover [data-slot="command-input"]) {
     background: transparent;
+  }
+  :global(.org-popover [data-slot="command-input-wrapper"]) {
+    padding: 0.5rem 0.5rem 0.25rem;
+  }
+  :global(.org-popover [data-slot="input-group"]) {
+    height: 2.25rem !important;
+    border-radius: var(--ds-radius-md) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    background: hsl(var(--foreground) / 0.04) !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: border-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
+  }
+  :global(.org-popover [data-slot="input-group"]:focus-within),
+  :global(.org-popover [data-slot="input-group"]:has([data-slot="command-input"]:focus-visible)) {
+    border-color: hsl(var(--border-strong)) !important;
+    background: hsl(var(--foreground) / 0.06) !important;
+    box-shadow: 0 0 0 3px hsl(var(--foreground) / 0.08) !important;
+    outline: none !important;
+  }
+  :global(.org-popover [data-slot="command-input"]:focus),
+  :global(.org-popover [data-slot="command-input"]:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  :global(.org-popover input:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   :global(.org-popover [data-slot="command-item"]) {

@@ -31,7 +31,7 @@
 </script>
 
 {#if projects.length > 0}
-  <div class="project-grid">
+  <div class="project-grid wl-project-grid">
     {#each projects as project, i (project.id)}
       <ProjectCard
         {project}
@@ -55,18 +55,7 @@
 
 <style>
   .project-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--project-card-width), 100%), var(--project-card-width)));
-    gap: clamp(1rem, 2vw, 1.5rem);
-    justify-content: start;
-    align-items: stretch;
-  }
-
-  @media (max-width: 768px) {
-    .project-grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
+    min-width: 0;
   }
 
   .empty-state {

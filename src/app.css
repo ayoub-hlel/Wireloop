@@ -64,7 +64,7 @@
     --border: 0 0% 0% / 0.16;
     --border-strong: 0 0% 0% / 0.32;
     --input: 0 0% 0% / 0.16;
-    --ring: 224 100% 50%;
+    --ring: 0 0% 4%;
 
     /* Sidebar */
     --sidebar-background: 0 0% 96%;
@@ -128,7 +128,7 @@
     --border: 0 0% 100% / 0.14;
     --border-strong: 0 0% 100% / 0.32;
     --input: 0 0% 100% / 0.14;
-    --ring: 224 100% 50%;
+    --ring: 0 0% 98%;
 
     --sidebar-background: 0 0% 4%;
     --sidebar-foreground: 0 0% 98%;
@@ -1346,6 +1346,34 @@
 }
 .blocklyTrash[style*="opacity: 0.4"] {
   opacity: 0.3;
+}
+
+/* Project grid — shared by loaded cards and loading skeletons */
+.wl-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: clamp(0.875rem, 1.5vw, 1.25rem);
+  align-items: stretch;
+}
+.wl-project-grid > .project-card,
+.wl-project-grid > .skeleton-card {
+  width: 100%;
+  max-width: 340px;
+}
+@media (max-width: 768px) {
+  .wl-project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+  .wl-project-grid > .project-card,
+  .wl-project-grid > .skeleton-card {
+    max-width: none;
+  }
+}
+@media (max-width: 480px) {
+  .wl-project-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
